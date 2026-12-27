@@ -536,6 +536,7 @@ function addReport(icon, text, dateKeyStr){
 function renderTasks(date){
   const all = getTasksForDate(date);
   const tasks = all.filter(t => !store.done[t.id]);
+  const scrollBefore = panelEl ? panelEl.scrollTop : 0;
   taskListEl.innerHTML = "";
   if (tasks.length===0){
     const e=document.createElement("div"); e.className="empty-note"; e.textContent="На этот день дел нет 🌿";
@@ -630,6 +631,7 @@ function renderTasks(date){
     box.appendChild(btn);
     taskListEl.appendChild(box);
   }
+  if (panelEl) panelEl.scrollTop = scrollBefore;
 }
 
 function renderNorms(date){
