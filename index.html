@@ -231,6 +231,11 @@
   .temp-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
   .temp-row-name { flex: 0 0 80px; font-size: 0.8rem; font-weight: 600; color: var(--ink); }
   .temp-input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 6px 8px; font-size: 0.8rem; color: var(--ink); font-family: inherit; }
+
+  .task { flex-wrap: wrap; }
+  .task-text { flex: 1 1 100%; }
+  .task-menu { display: flex; gap: 6px; margin-top: 6px; width: 100%; }
+  .task-menu .act-btn { flex: 1; width: auto; height: 32px; font-size: 0.72rem; padding: 0 4px; }
 </style>
 </head>
 <body>
@@ -291,6 +296,7 @@
   <div class="panel-handle"></div>
   <div class="panel-head">
     <div class="panel-date" id="panelDate"></div>
+  <button id="addExtraBtn" class="add-shed-btn" style="margin-bottom:8px;">＋ Добавить дело на этот день</button>
     <button class="close-btn" id="closePanel">✕</button>
   </div>
 
@@ -418,6 +424,12 @@ function getTasksForDate(date){
     }
     tasks.push({ id:`${idx}-${dateKey(date)}`, name:rule.name, note, cat:rule.cat||"check", time:rule.time||"", ref:rule.ref||"" });
   });
+  if (store.extras && store.extras[dateKey(date)]) {
+    store.extras[dateKey(date)].forEach(x => {
+      tasks.push({ id: x.id, name: x.name, note: "добавлено вручную", cat: x.cat, time: "день", ref: "" });
+    });
+  }
+
   const order = { "утро":1, "утро/вечер":1, "день":2, "вечер":3 };
   tasks.sort((a,b) => (order[a.time]||9)-(order[b.time]||9) || a.name.localeCompare(b.name,"ru"));
   return tasks;
@@ -827,6 +839,24 @@ document.getElementById("prevMonthTemp").addEventListener("click", () => { curre
 document.getElementById("nextMonthTemp").addEventListener("click", () => { current.setMonth(current.getMonth()+1); renderAll(); });
 
 function renderAll(){ renderCalendar(); renderShed(); renderTemp(); renderReport(); }
+
+/* --- ДОБАВЛЕНИЕ СВОЕГО ДЕЛА --- */
+/* addExtraHandler */
+document.getElementById("addExtraBtn").addEventListener("click", () => {
+  if (!activeDateObj) return;
+  const name = prompt("Что сделать? (например: Ахатина — грунт)");
+  if (!name) return;
+  const catRaw = prompt("Категория: food / water / egg / check / clean / special / container", "clean");
+  const cat = CAT[catRaw] || CAT.clean;
+  const id = "extra-" + Date.now();
+  if (!store.extras) store.extras = {};
+  if (!store.extras[activeDateKey]) store.extras[activeDateKey] = [];
+  store.extras[activeDateKey].push({ id, name, cat });
+  saveStore(store);
+  renderTasks(activeDateObj);
+  renderCalendar();
+});
+
 renderAll();
 </script>
 </body>
