@@ -237,6 +237,10 @@
   .task-menu { display: flex; gap: 6px; margin-top: 6px; width: 100%; }
   .task-menu .act-btn { flex: 1; width: auto; height: 32px; font-size: 0.72rem; padding: 0 4px; }
 .egg-input-box { background: var(--bg); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
+
+  .report-controls { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+  .report-date-input { flex: 1; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 8px 10px; font-size: 0.82rem; color: var(--ink); font-family: inherit; }
+  .report-mode-btn { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 8px 12px; font-size: 0.78rem; font-weight: 700; color: var(--moss-dark); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -289,7 +293,10 @@
 </div>
 
 <div class="view" id="view-report">
-  <div class="report-group-title">Журнал действий</div>
+  <div class="report-controls">
+    <input type="date" id="reportDate" class="report-date-input">
+    <button id="reportMonthBtn" class="report-mode-btn">Месяц</button>
+  </div>
   <div id="reportList"></div>
 </div>
 
@@ -793,14 +800,29 @@ function renderTemp(){
 
 function renderReport(){
   const list = document.getElementById("reportList");
+  const dateInput = document.getElementById("reportDate");
+  if (!list) return;
   list.innerHTML = "";
 
+  // выбранная дата (по умолчанию — сегодня)
   const todayKey = dateKey(new Date());
-  const entries = store.report.filter(r => r.date === todayKey);
+  let chosenKey = dateInput && dateInput.value ? dateInput.value : todayKey;
+  if (dateInput && !dateInput.value) dateInput.value = todayKey;
 
+  // если нажата "Месяц" — сводка
+  const isMonth = dateInput && dateInput.dataset.mode === "month";
+
+  if (isMonth) {
+    renderMonthSummary(list, chosenKey);
+    return;
+  }
+
+  // --- ОТЧЁТ ЗА ДЕНЬ ---
+  const entries = store.report.filter(r => r.date === chosenKey);
+  const dObj = parseKey(chosenKey);
   const dayTitle = document.createElement("div");
   dayTitle.className = "report-group-title";
-  dayTitle.textContent = formatDate(new Date());
+  dayTitle.textContent = formatDate(dObj);
   list.appendChild(dayTitle);
 
   const eat = [], refuse = [], moved = [], clean = [], temps = [];
@@ -813,12 +835,13 @@ function renderReport(){
     else eat.push(t.replace(" — сделано",""));
   });
 
-  // Замеры температуры по каждой змее (сохранённые)
   const snakeNames = ["Рубинчик", "Жорик", "Уголёк"];
   snakeNames.forEach(name => {
-    const val = store.temps[todayKey + "|" + name];
+    const val = store.temps[chosenKey + "|" + name];
     if (val) temps.push(`${name}: ${val}`);
   });
+  const eggVal = store.temps[chosenKey + "|egg"];
+  if (eggVal) temps.push("Яйца: " + eggVal);
 
   function addBlock(title, items, cls) {
     if (!items.length) return;
@@ -846,13 +869,88 @@ function renderReport(){
   if (!eat.length && !refuse.length && !moved.length && !clean.length && !temps.length) {
     const e = document.createElement("div");
     e.className = "empty-note";
-    e.textContent = "Сегодня ещё нет записей. Отмечай дела — они появятся здесь.";
+    e.textContent = "На этот день записей нет. Отмечай дела — они появятся здесь.";
     list.appendChild(e);
   }
-
-  // Поля ввода температуры
 }
 
+function renderMonthSummary(list, chosenKey){
+  const d = parseKey(chosenKey);
+  const year = d.getFullYear(), month = d.getMonth();
+  const monthEntries = store.report.filter(r => {
+    const rd = parseKey(r.date);
+    return rd.getFullYear() === year && rd.getMonth() === month;
+  });
+
+  const title = document.createElement("div");
+  title.className = "report-group-title";
+  title.textContent = "Сводка за " + MONTHS[month] + " " + year;
+  list.appendChild(title);
+
+  if (monthEntries.length === 0) {
+    const e = document.createElement("div");
+    e.className = "empty-note";
+    e.textContent = "За этот месяц записей нет.";
+    list.appendChild(e);
+    return;
+  }
+
+  // Считаем отказы, переносы, уборки, кормления
+  const refuseCounts = {}, movedCounts = {}, cleanDone = new Set(), eatSet = new Set();
+  monthEntries.forEach(r => {
+    const t = (r.text || "").replace(" — отказ","").replace(" — перенесено","").replace(" — сделано","");
+    if (r.icon === "⛔") refuseCounts[t] = (refuseCounts[t] || 0) + 1;
+    else if (r.icon === "⏭") movedCounts[t] = (movedCounts[t] || 0) + 1;
+    else if (r.icon === "🧹" || (r.text||"").toLowerCase().includes("уборк")) cleanDone.add(t);
+    else eatSet.add(t);
+  });
+
+  // Частые переносы (>=4)
+  const frequentMoved = Object.entries(movedCounts).filter(([k,v]) => v >= 4);
+  // Отказы
+  const refusals = Object.entries(refuseCounts);
+
+  // Заметки со словами "стресс", "болеет", "плохо"
+  const stressNotes = [];
+  Object.entries(store.notes || {}).forEach(([k, arr]) => {
+    const kd = parseKey(k);
+    if (kd.getFullYear() === year && kd.getMonth() === month) {
+      arr.forEach(n => {
+        if (/(стресс|болеет|болезн|плохо)/i.test(n.text)) stressNotes.push(n.text);
+      });
+    }
+  });
+
+  function addBlock(title, items, cls) {
+    if (!items.length) return;
+    const box = document.createElement("div");
+    box.className = "report-block " + (cls || "");
+    const h = document.createElement("div");
+    h.className = "report-block-title";
+    h.textContent = title;
+    box.appendChild(h);
+    items.forEach(it => {
+      const li = document.createElement("div");
+      li.className = "report-block-item";
+      li.textContent = it;
+      box.appendChild(li);
+    });
+    list.appendChild(box);
+  }
+
+  // Общий статус
+  if (!refusals.length && !frequentMoved.length && !stressNotes.length) {
+    addBlock("✅ Статус", ["Всё в порядке, всё по графику."], "status");
+  } else {
+    addBlock("⚠️ Статус", ["Всё в порядке, кроме:"], "status");
+  }
+
+  addBlock("⛔ Отказы от еды", refusals.map(([k,v]) => `${k} — ${v} раз`), "refuse");
+  addBlock("⏭ Частые переносы (≥4)", frequentMoved.map(([k,v]) => `${k} — ${v} раз`), "moved");
+  addBlock("🧹 Уборка (сделано)", Array.from(cleanDone).slice(0,10), "clean");
+  addBlock("🍽 Кормление (сделано)", Array.from(eatSet).slice(0,10), "eat");
+  addBlock("🦎 Стресс/болезнь (из заметок)", stressNotes.slice(0,5), "stress");
+}
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -926,6 +1024,27 @@ function renderAll(){ renderCalendar(); renderShed(); renderTemp(); renderReport
   });
 })();
 
+
+
+/* --- ОТЧЁТ: выбор даты и месяц --- */
+/* reportDateHandler */
+(function(){
+  const dateInput = document.getElementById("reportDate");
+  const monthBtn = document.getElementById("reportMonthBtn");
+  if (dateInput) {
+    dateInput.addEventListener("change", () => {
+      dateInput.dataset.mode = "day";
+      renderReport();
+    });
+  }
+  if (monthBtn) {
+    monthBtn.addEventListener("click", () => {
+      if (!dateInput) return;
+      dateInput.dataset.mode = "month";
+      renderReport();
+    });
+  }
+})();
 
 renderAll();
 </script>
