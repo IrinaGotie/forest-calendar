@@ -10,39 +10,25 @@
 <meta name="theme-color" content="#6f8f6a">
 <style>
   :root {
-    --bg: #f4f1e8;
-    --bg-soft: #e9e4d5;
-    --card: #fbf9f2;
-    --ink: #2f3a2f;
-    --ink-soft: #6b7a6b;
-    --moss: #6f8f6a;
-    --moss-dark: #4f6b4c;
-    --bark: #8a7a63;
-    --sage: #b7c9b0;
-    --clay: #c9a68a;
-    --gold: #d9c58a;
-    --line: #d8d2c0;
-    --done: #5c8a5c;
+    --bg: #f4f1e8; --bg-soft: #e9e4d5; --card: #fbf9f2;
+    --ink: #2f3a2f; --ink-soft: #6b7a6b;
+    --moss: #6f8f6a; --moss-dark: #4f6b4c;
+    --sage: #b7c9b0; --clay: #c9a68a; --gold: #d9c58a;
+    --line: #d8d2c0; --done: #5c8a5c;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
-    margin: 0;
-    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    padding: 12px 12px 90px;
-    min-height: 100vh;
+    margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    padding: 12px 12px 90px; min-height: 100vh;
   }
   body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
+    content: ""; position: fixed; inset: 0;
     background:
       radial-gradient(circle at 12% 8%, rgba(183,201,176,0.35), transparent 40%),
       radial-gradient(circle at 88% 18%, rgba(217,197,138,0.25), transparent 42%),
       radial-gradient(circle at 50% 100%, rgba(111,143,106,0.18), transparent 55%);
-    pointer-events: none;
-    z-index: -1;
+    pointer-events: none; z-index: -1;
   }
   header { padding: 6px 4px 12px; }
   .title { font-size: 1.25rem; font-weight: 700; color: var(--moss-dark); }
@@ -54,28 +40,15 @@
     display: grid; place-items: center; cursor: pointer;
   }
   .nav-btn:active { transform: scale(0.94); background: var(--bg-soft); }
-  .month-row {
-    display: flex; align-items: center; justify-content: center;
-    gap: 14px; margin-bottom: 10px;
-  }
-  .month-label {
-    font-size: 1.15rem; font-weight: 700;
-    min-width: 150px; text-align: center;
-  }
-  .weekdays {
-    display: grid; grid-template-columns: repeat(7, 1fr);
-    gap: 4px; margin-bottom: 6px; padding: 0 2px;
-  }
-  .weekdays div {
-    text-align: center; font-size: 0.72rem;
-    letter-spacing: 0.4px; color: var(--ink-soft); font-weight: 600;
-  }
+  .month-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 10px; }
+  .month-label { font-size: 1.15rem; font-weight: 700; min-width: 150px; text-align: center; }
+  .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; padding: 0 2px; }
+  .weekdays div { text-align: center; font-size: 0.72rem; letter-spacing: 0.4px; color: var(--ink-soft); font-weight: 600; }
   .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .day {
-    min-height: 78px; border-radius: 12px;
-    border: 1px solid transparent; background: var(--card);
-    padding: 4px 3px; display: flex; flex-direction: column;
-    gap: 2px; cursor: pointer; overflow: hidden;
+    min-height: 78px; border-radius: 12px; border: 1px solid transparent;
+    background: var(--card); padding: 4px 3px;
+    display: flex; flex-direction: column; gap: 2px; cursor: pointer; overflow: hidden;
   }
   .day:active { background: var(--bg-soft); }
   .day.today { border-color: var(--gold); background: #fdf8e8; }
@@ -85,8 +58,7 @@
   .day.today .day-num { color: var(--moss-dark); }
   .chips { display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
   .chip {
-    font-size: 0.56rem; line-height: 1.15;
-    padding: 2px 4px; border-radius: 6px;
+    font-size: 0.56rem; line-height: 1.15; padding: 2px 4px; border-radius: 6px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .chip.food { background: var(--sage); color: #2f3a2f; }
@@ -97,48 +69,41 @@
   .chip.special { background: #cbb8d4; color: #33273a; }
   .chip.container { background: #b9c7a8; color: #2f3a25; }
   .more { font-size: 0.55rem; color: var(--ink-soft); padding-left: 3px; margin-top: auto; }
+
   .panel {
-    position: fixed; left: 0; right: 0; bottom: 0;
-    max-height: 78vh; background: var(--card);
-    border-top-left-radius: 24px; border-top-right-radius: 24px;
+    position: fixed; left: 0; right: 0; bottom: 0; max-height: 80vh;
+    background: var(--card); border-top-left-radius: 24px; border-top-right-radius: 24px;
     border-top: 1px solid var(--line);
     box-shadow: 0 -8px 30px rgba(47,58,47,0.12);
     padding: 14px 14px 20px; overflow-y: auto;
-    transform: translateY(105%); transition: transform 0.28s ease;
-    z-index: 10;
+    transform: translateY(105%); transition: transform 0.28s ease; z-index: 10;
   }
   .panel.open { transform: translateY(0); }
-  .panel-handle {
-    width: 46px; height: 4px; border-radius: 4px;
-    background: var(--line); margin: 0 auto 10px;
-  }
-  .panel-head {
-    display: flex; align-items: center;
-    justify-content: space-between; margin-bottom: 10px;
-  }
+  .panel-handle { width: 46px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 10px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .panel-date { font-size: 1rem; font-weight: 700; color: var(--moss-dark); }
   .close-btn {
-    width: 36px; height: 36px; border-radius: 12px;
-    border: 1px solid var(--line); background: var(--bg);
-    color: var(--ink-soft); font-size: 1.1rem; cursor: pointer;
+    width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink-soft); font-size: 1.1rem; cursor: pointer;
   }
-  .section-title {
-    font-size: 0.72rem; text-transform: uppercase;
-    letter-spacing: 0.7px; color: var(--ink-soft);
-    margin: 12px 2px 6px; font-weight: 700;
+
+  .group { margin-bottom: 14px; }
+  .group-title {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--moss-dark); font-weight: 700;
+    margin: 10px 2px 6px; padding-left: 8px;
+    border-left: 3px solid var(--moss);
   }
   .task {
     display: flex; align-items: flex-start; gap: 10px;
-    padding: 9px 8px; border-radius: 12px;
-    border: 1px solid var(--line); background: var(--bg);
-    margin-bottom: 6px; cursor: pointer;
+    padding: 9px 8px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--bg); margin-bottom: 6px; cursor: pointer;
   }
   .task:active { background: var(--bg-soft); }
   .task.done { background: #e8f0e4; border-color: #b9d0b2; }
   .check {
-    width: 26px; height: 26px; border-radius: 8px;
-    border: 1.5px solid var(--moss); background: transparent;
-    display: grid; place-items: center; flex: 0 0 auto;
+    width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--moss);
+    background: transparent; display: grid; place-items: center; flex: 0 0 auto;
     font-size: 0.9rem; color: transparent;
   }
   .task.done .check { background: var(--done); border-color: var(--done); color: #fff; }
@@ -147,12 +112,12 @@
   .task.done .task-name { color: var(--ink-soft); text-decoration: line-through; }
   .task-note { font-size: 0.72rem; color: var(--ink-soft); margin-top: 2px; line-height: 1.3; }
   .empty-note { font-size: 0.8rem; color: var(--ink-soft); padding: 8px 2px; }
+
   .journal-box { display: flex; gap: 8px; margin-top: 6px; }
   .journal-input {
-    flex: 1; min-height: 44px; border-radius: 12px;
-    border: 1px solid var(--line); background: var(--bg);
-    padding: 10px 12px; font-size: 0.84rem; color: var(--ink);
-    resize: none; font-family: inherit;
+    flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--bg); padding: 10px 12px; font-size: 0.84rem;
+    color: var(--ink); resize: none; font-family: inherit;
   }
   .journal-input:focus { outline: 2px solid var(--sage); border-color: transparent; }
   .add-note-btn {
@@ -195,7 +160,7 @@
     <button class="close-btn" id="closePanel">✕</button>
   </div>
   <div id="taskList"></div>
-  <div class="section-title">Заметка дня</div>
+  <div class="group-title" style="border-left-color: var(--clay);">Заметка дня</div>
   <div class="journal-box">
     <textarea class="journal-input" id="journalInput" placeholder="Короткая заметка…"></textarea>
     <button class="add-note-btn" id="addNoteBtn" aria-label="Добавить заметку">＋</button>
@@ -206,9 +171,18 @@
 <script>
 const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const CAT = { food:"food", water:"water", clean:"clean", egg:"egg", check:"check", special:"special", container:"container" };
+const CAT_ORDER = ["food","water","egg","check","clean","special","container"];
+const CAT_LABEL = {
+  food: "Кормление",
+  water: "Опрыскивание / вода",
+  egg: "Яйца / инкубация",
+  check: "Замеры и проверки",
+  clean: "Уборка",
+  special: "Добавки и особое",
+  container: "Контейнеры"
+};
 
 const RULES = [
-  // ЗМЕИ
   { name:"Рубинчик — кормление", note:"1 опушёнок, среда", cat:CAT.food, weekdays:[3], time:"утро" },
   { name:"Жорик — кормление", note:"1 бегунок, понедельник", cat:CAT.food, weekdays:[1], time:"утро" },
   { name:"Уголёк — кормление", note:"1 взрослая мышь, каждые 10 дней", cat:CAT.food, everyN:10, startDate:"2025-12-23", time:"утро" },
@@ -216,7 +190,6 @@ const RULES = [
   { name:"Змеи — замеры t°", note:"тёплая и холодная зона", cat:CAT.check, weekdays:[4], time:"утро" },
   { name:"Змеи — взвешивание", note:"раз в месяц, с февраля", cat:CAT.check, dayOfMonth:1, fromMonth:1, time:"утро" },
 
-  // КУЗНЕЧИКИ
   { name:"Кузнечики — листья", note:"утро и вечер, свежие", cat:CAT.food, daily:true, time:"утро/вечер" },
   { name:"Кузнечики — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер" },
   { name:"Кузнечики — уборка листьев", note:"убрать старые", cat:CAT.clean, daily:true, time:"вечер" },
@@ -225,7 +198,6 @@ const RULES = [
   { name:"Кузнечики — смесь для бражников", note:"маленькая порция", cat:CAT.food, weekdays:[5], time:"утро" },
   { name:"Кузнечики — грунт", note:"верхний слой", cat:CAT.clean, weekdays:[0], time:"день" },
 
-  // БЕСПОЗВОНОЧНЫЕ
   { name:"Ластик (паук) — кормление", note:"каждые 5 дней", cat:CAT.food, everyN:5, startDate:"2025-12-24", time:"день" },
   { name:"Ластик (паук) — опрыскивание", note:"вечером, каждые 2 дня", cat:CAT.water, everyN:2, startDate:"2025-12-28", time:"вечер" },
   { name:"Палочники — свежие листья", note:"каждые 3 дня", cat:CAT.food, everyN:3, startDate:"2025-12-28", time:"утро" },
@@ -237,7 +209,6 @@ const RULES = [
   { name:"Ахатина — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер" },
   { name:"Контейнерный день", note:"мокрицы + улитки, еда + проверка", cat:CAT.container, everyN:3, startDate:"2025-12-29", time:"день" },
 
-  // ГЕККОНЫ
   { name:"Траурные гекконы — кормление", note:"чередование: дрозофилы / пюре", cat:CAT.food, everyN:1, startDate:"2025-12-28", excludeWeekdays:[0], time:"утро", alternating:["Дрозофилы + кальций","Геконье пюре"] },
   { name:"Траурные гекконы — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер" },
   { name:"Траурные гекконы — кальций", note:"без D3, раз в 2 недели", cat:CAT.special, weekdays:[0], biweekly:true, time:"утро" },
@@ -245,7 +216,6 @@ const RULES = [
   { name:"Чук — приучение к пинцету", note:"с 29.12, пробовать", cat:CAT.food, everyN:1, startDate:"2025-12-29", time:"день" },
   { name:"Чук — мучные черви", note:"1 раз в неделю, не обязательно", cat:CAT.food, weekdays:[6], time:"день" },
 
-  // ЯЙЦА
   { name:"Яйца архахатин — замер t°", note:"утро и вечер, 26–28°C, осмотр на плесень", cat:CAT.egg, daily:true, time:"утро/вечер" },
   { name:"Яйца архахатин — вылупление", note:"оставить на 3 дня, потом отселить", cat:CAT.egg, exactDates:["2026-01-14"] },
   { name:"Яйца палочника — замер t°", note:"вечером, 26–28°C, осмотр на плесень", cat:CAT.egg, daily:true, time:"вечер" }
@@ -326,11 +296,18 @@ function renderCalendar(){
     if (key===selectedKey) dayEl.classList.add("selected");
     const num = document.createElement("div"); num.className="day-num"; num.textContent=d; dayEl.appendChild(num);
     const chips = document.createElement("div"); chips.className="chips";
-    tasks.slice(0,3).forEach(t => {
-      const c = document.createElement("div"); c.className=`chip ${t.cat}`;
-      c.textContent = t.name.replace(/^.*? — /,""); chips.appendChild(c);
+
+    // Группируем по категориям и показываем названия категорий, а не все дела
+    const byCat = {};
+    tasks.forEach(t => { (byCat[t.cat] = byCat[t.cat] || []).push(t); });
+    CAT_ORDER.forEach(cat => {
+      if (!byCat[cat]) return;
+      const c = document.createElement("div");
+      c.className = `chip ${cat}`;
+      c.textContent = `${CAT_LABEL[cat]} · ${byCat[cat].length}`;
+      chips.appendChild(c);
     });
-    if (tasks.length>3){ const m=document.createElement("div"); m.className="more"; m.textContent=`+${tasks.length-3}`; chips.appendChild(m); }
+
     dayEl.appendChild(chips);
     dayEl.addEventListener("click", () => { selectedKey=key; renderCalendar(); openPanel(date); });
     gridEl.appendChild(dayEl);
@@ -367,20 +344,38 @@ function renderTasks(date){
     const e=document.createElement("div"); e.className="empty-note"; e.textContent="На этот день дел нет 🌿";
     taskListEl.appendChild(e); return;
   }
-  tasks.forEach(t => {
-    const isDone = !!store.done[t.id];
-    const el = document.createElement("div");
-    el.className = "task" + (isDone?" done":"");
-    const check = document.createElement("div"); check.className="check"; check.textContent="✓";
-    const text = document.createElement("div"); text.className="task-text";
-    const name = document.createElement("div"); name.className="task-name"; name.textContent=t.name; text.appendChild(name);
-    if (t.note){ const n=document.createElement("div"); n.className="task-note"; n.textContent=t.note; text.appendChild(n); }
-    el.appendChild(check); el.appendChild(text);
-    el.addEventListener("click", () => {
-      if (store.done[t.id]) delete store.done[t.id]; else store.done[t.id]=true;
-      saveStore(store); renderTasks(date); renderCalendar();
+
+  // Группировка по категориям
+  const byCat = {};
+  tasks.forEach(t => { (byCat[t.cat] = byCat[t.cat] || []).push(t); });
+
+  CAT_ORDER.forEach(cat => {
+    if (!byCat[cat]) return;
+    const group = document.createElement("div");
+    group.className = "group";
+
+    const title = document.createElement("div");
+    title.className = "group-title";
+    title.textContent = CAT_LABEL[cat];
+    group.appendChild(title);
+
+    byCat[cat].forEach(t => {
+      const isDone = !!store.done[t.id];
+      const el = document.createElement("div");
+      el.className = "task" + (isDone?" done":"");
+      const check = document.createElement("div"); check.className="check"; check.textContent="✓";
+      const text = document.createElement("div"); text.className="task-text";
+      const name = document.createElement("div"); name.className="task-name"; name.textContent=t.name; text.appendChild(name);
+      if (t.note){ const n=document.createElement("div"); n.className="task-note"; n.textContent=t.note; text.appendChild(n); }
+      el.appendChild(check); el.appendChild(text);
+      el.addEventListener("click", () => {
+        if (store.done[t.id]) delete store.done[t.id]; else store.done[t.id]=true;
+        saveStore(store); renderTasks(date); renderCalendar();
+      });
+      group.appendChild(el);
     });
-    taskListEl.appendChild(el);
+
+    taskListEl.appendChild(group);
   });
 }
 
