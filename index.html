@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Лесной календарь</title>
+<style>
+  :root {
+    --bg: #f4f1e8;
+    --bg-soft: #e9e4d5;
+    --card: #fbf9f2;
+    --ink: #2f3a2f;
+    --ink-soft: #6b7a6b;
+    --moss: #6f8f6a;
+    --moss-dark: #4f6b4c;
+    --bark: #8a7a63;
+    --sage: #b7c9b0;
+    --clay: #c9a68a;
+    --gold: #d9c58a;
+    --line: #d8d2c0;
+    --done: #5c8a5c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 12px 12px 90px;
+    min-height: 100vh;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(183,201,176,0.35), transparent 40%),
+      radial-gradient(circle at 88% 18%, rgba(217,197,138,0.25), transparent 42%),
+      radial-gradient(circle at 50% 100%, rgba(111,143,106,0.18), transparent 55%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  header { padding: 6px 4px 12px; }
+  .title { font-size: 1.25rem; font-weight: 700; color: var(--moss-dark); }
+  .subtitle { font-size: 0.75rem; color: var(--ink-soft); margin-top: 2px; }
+  .nav-btn {
+    width: 44px; height: 44px; border-radius: 14px;
+    border: 1px solid var(--line); background: var(--card);
+    color: var(--moss-dark); font-size: 1.2rem;
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .nav-btn:active { transform: scale(0.94); background: var(--bg-soft); }
+  .month-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 14px; margin-bottom: 10px;
+  }
+  .month-label {
+    font-size: 1.15rem; font-weight: 700;
+    min-width: 150px; text-align: center;
+  }
+  .weekdays {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    gap: 4px; margin-bottom: 6px; padding: 0 2px;
+  }
+  .weekdays div {
+    text-align: center; font-size: 0.72rem;
+    letter-spacing: 0.4px; color: var(--ink-soft); font-weight: 600;
+  }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .day {
+    min-height: 78px; border-radius: 12px;
+    border: 1px solid transparent; background: var(--card);
+    padding: 4px 3px; display: flex; flex-direction: column;
+    gap: 2px; cursor: pointer; overflow: hidden;
+  }
+  .day:active { background: var(--bg-soft); }
+  .day.today { border-color: var(--gold); background: #fdf8e8; }
+  .day.selected { border-color: var(--moss); background: #eef4ea; }
+  .day.empty { background: transparent; cursor: default; }
+  .day-num { font-size: 0.78rem; font-weight: 700; padding-left: 2px; }
+  .day.today .day-num { color: var(--moss-dark); }
+  .chips { display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+  .chip {
+    font-size: 0.56rem; line-height: 1.15;
+    padding: 2px 4px; border-radius: 6px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chip.food { background: var(--sage); color: #2f3a2f; }
+  .chip.water { background: #cfe0e3; color: #2c3e44; }
+  .chip.clean { background: var(--clay); color: #3a2f24; }
+  .chip.egg { background: var(--gold); color: #3f3520; }
+  .chip.check { background: #d8cfc0; color: #3a3228; }
+  .chip.special { background: #cbb8d4; color: #33273a; }
+  .chip.container { background: #b9c7a8; color: #2f3a25; }
+  .more { font-size: 0.55rem; color: var(--ink-soft); padding-left: 3px; margin-top: auto; }
+  .panel {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    max-height: 78vh; background: var(--card);
+    border-top-left-radius: 24px; border-top-right-radius: 24px;
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 30px rgba(47,58,47,0.12);
+    padding: 14px 14px 20px; overflow-y: auto;
+    transform: translateY(105%); transition: transform 0.28s ease;
+    z-index: 10;
+  }
+  .panel.open { transform: translateY(0); }
+  .panel-handle {
+    width: 46px; height: 4px; border-radius: 4px;
+    background: var(--line); margin: 0 auto 10px;
+  }
+  .panel-head {
+    display: flex; align-items: center;
+    justify-content: space-between; margin-bottom: 10px;
+  }
+  .panel-date { font-size: 1rem; font-weight: 700; color: var(--moss-dark); }
+  .close-btn {
+    width: 36px; height: 36px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--bg);
+    color: var(--ink-soft); font-size: 1.1rem; cursor: pointer;
+  }
+  .section-title {
+    font-size: 0.72rem; text-transform: uppercase;
+    letter-spacing: 0.7px; color: var(--ink-soft);
+    margin: 12px 2px 6px; font-weight: 700;
+  }
+  .task {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 8px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--bg);
+    margin-bottom: 6px; cursor: pointer;
+  }
+  .task:active { background: var(--bg-soft); }
+  .task.done { background: #e8f0e4; border-color: #b9d0b2; }
+  .check {
+    width: 26px; height: 26px; border-radius: 8px;
+    border: 1.5px solid var(--moss); background: transparent;
+    display: grid; place-items: center; flex: 0 0 auto;
+    font-size: 0.9rem; color: transparent;
+  }
+  .task.done .check { background: var(--done); border-color: var(--done); color: #fff; }
+  .task-text { flex: 1; min-width: 0; }
+  .task-name { font-size: 0.86rem; font-weight: 600; line-height: 1.25; }
+  .task.done .task-name { color: var(--ink-soft); text-decoration: line-through; }
+  .task-note { font-size: 0.72rem; color: var(--ink-soft); margin-top: 2px; line-height: 1.3; }
+  .empty-note { font-size: 0.8rem; color: var(--ink-soft); padding: 8px 2px; }
+  .journal-box { display: flex; gap: 8px; margin-top: 6px; }
+  .journal-input {
+    flex: 1; min-height: 44px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--bg);
+    padding: 10px 12px; font-size: 0.84rem; color: var(--ink);
+    resize: none; font-family: inherit;
+  }
+  .journal-input:focus { outline: 2px solid var(--sage); border-color: transparent; }
+  .add-note-btn {
+    width: 48px; border-radius: 12px; border: none;
+    background: var(--moss); color: #fff; font-size: 1.2rem; cursor: pointer;
+  }
+  .add-note-btn:active { background: var(--moss-dark); }
+  .journal-entry {
+    padding: 8px 10px; border-left: 3px solid var(--sage);
+    background: var(--bg); border-radius: 0 10px 10px 0; margin-top: 6px;
+  }
+  .journal-date { font-size: 0.68rem; color: var(--ink-soft); font-weight: 600; margin-bottom: 2px; }
+  .journal-text { font-size: 0.82rem; line-height: 1.35; word-break: break-word; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">Лесной календарь</div>
+  <div class="subtitle">нажми на день — увидишь дела</div>
+</header>
+
+<div class="month-row">
+  <button class="nav-btn" id="prevMonth" aria-label="Предыдущий месяц">‹</button>
+  <div class="month-label" id="monthLabel"></div>
+  <button class="nav-btn" id="nextMonth" aria-label="Следующий месяц">›</button>
+</div>
+
+<div class="weekdays">
+  <div>ПН</div><div>ВТ</div><div>СР</div><div>ЧТ</div><div>ПТ</div><div>СБ</div><div>ВС</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="panel" id="panel">
+  <div class="panel-handle"></div>
+  <div class="panel-head">
+    <div class="panel-date" id="panelDate"></div>
+    <button class="close-btn" id="closePanel">✕</button>
+  </div>
+  <div id="taskList"></div>
+  <div class="section-title">Заметка дня</div>
+  <div class="journal-box">
+    <textarea class="journal-input" id="journalInput" placeholder="Короткая заметка…"></textarea>
+    <button class="add-note-btn" id="addNoteBtn" aria-label="Добавить заметку">＋</button>
+  </div>
+  <div id="journalList"></div>
+</div>
+
+<script>
+const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const CAT = { food:"food", water:"water", clean:"clean", egg:"egg", check:"check", special:"special", container:"container" };
+
+const RULES = [
+  // ЗМЕИ
+  { name:"Рубинчик — кормление", note:"1 опушёнок, среда", cat:CAT.food, weekdays:[3], time:"утро" },
+  { name:"Жорик — кормление", note:"1 бегунок, понедельник", cat:CAT.food, weekdays:[1], time:"утро" },
+  { name:"Уголёк — кормление", note:"1 взрослая мышь, каждые 10 дней", cat:CAT.food, everyN:10, startDate:"2025-12-23", time:"утро" },
+  { name:"Змеи — поилки", note:"замена воды у всех змей + Чук", cat:CAT.water, everyN:2, startDate:"2025-12-27", time:"утро" },
+  { name:"Змеи — замеры t°", note:"тёплая и холодная зона", cat:CAT.check, weekdays:[4], time:"утро" },
+  { name:"Змеи — взвешивание", note:"раз в месяц, с февраля", cat:CAT.check, dayOfMonth:1, fromMonth:1, time:"утро" },
+
+  // КУЗНЕЧИКИ
+  { name:"Кузнечики — листья", note:"утро и вечер, свежие", cat:CAT.food, daily:true, time:"утро/вечер" },
+  { name:"Кузнечики — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер" },
+  { name:"Кузнечики — уборка листьев", note:"убрать старые", cat:CAT.clean, daily:true, time:"вечер" },
+  { name:"Кузнечики — кальций с D3", note:"посыпать листья", cat:CAT.special, weekdays:[1,4], time:"утро" },
+  { name:"Кузнечики — гаммарус", note:"щепотка", cat:CAT.food, weekdays:[2,6], time:"утро" },
+  { name:"Кузнечики — смесь для бражников", note:"маленькая порция", cat:CAT.food, weekdays:[5], time:"утро" },
+  { name:"Кузнечики — грунт", note:"верхний слой", cat:CAT.clean, weekdays:[0], time:"день" },
+
+  // БЕСПОЗВОНОЧНЫЕ
+  { name:"Ластик (паук) — кормление", note:"каждые 5 дней", cat:CAT.food, everyN:5, startDate:"2025-12-24", time:"день" },
+  { name:"Ластик (паук) — опрыскивание", note:"вечером, каждые 2 дня", cat:CAT.water, everyN:2, startDate:"2025-12-28", time:"вечер" },
+  { name:"Палочники — свежие листья", note:"каждые 3 дня", cat:CAT.food, everyN:3, startDate:"2025-12-28", time:"утро" },
+  { name:"Палочники — сухие листья", note:"замена раз в неделю", cat:CAT.food, weekdays:[0], time:"день" },
+  { name:"Палочники — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер" },
+  { name:"Ахатина — питание + кальций", note:"ежедневно, свежие овощи/зелень", cat:CAT.food, daily:true, time:"утро" },
+  { name:"Ахатина — гаммарус", note:"2 раза в неделю", cat:CAT.food, weekdays:[2,6], time:"утро" },
+  { name:"Ахатина — кальций с D3", note:"1–2 раза в неделю", cat:CAT.special, weekdays:[1,4], time:"утро" },
+  { name:"Ахатина — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер" },
+  { name:"Контейнерный день", note:"мокрицы + улитки, еда + проверка", cat:CAT.container, everyN:3, startDate:"2025-12-29", time:"день" },
+
+  // ГЕККОНЫ
+  { name:"Траурные гекконы — кормление", note:"чередование: дрозофилы / пюре", cat:CAT.food, everyN:1, startDate:"2025-12-28", excludeWeekdays:[0], time:"утро", alternating:["Дрозофилы + кальций","Геконье пюре"] },
+  { name:"Траурные гекконы — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер" },
+  { name:"Траурные гекконы — кальций", note:"без D3, раз в 2 недели", cat:CAT.special, weekdays:[0], biweekly:true, time:"утро" },
+  { name:"Чук — опрыскивание", note:"1 раз в день, вечером, 70–80%", cat:CAT.water, daily:true, time:"вечер" },
+  { name:"Чук — приучение к пинцету", note:"с 29.12, пробовать", cat:CAT.food, everyN:1, startDate:"2025-12-29", time:"день" },
+  { name:"Чук — мучные черви", note:"1 раз в неделю, не обязательно", cat:CAT.food, weekdays:[6], time:"день" },
+
+  // ЯЙЦА
+  { name:"Яйца архахатин — замер t°", note:"утро и вечер, 26–28°C, осмотр на плесень", cat:CAT.egg, daily:true, time:"утро/вечер" },
+  { name:"Яйца архахатин — вылупление", note:"оставить на 3 дня, потом отселить", cat:CAT.egg, exactDates:["2026-01-14"] },
+  { name:"Яйца палочника — замер t°", note:"вечером, 26–28°C, осмотр на плесень", cat:CAT.egg, daily:true, time:"вечер" }
+];
+
+const STORE_KEY = "forest_calendar_v1";
+function loadStore(){ try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { done:{}, notes:{} }; } catch { return { done:{}, notes:{} }; } }
+function saveStore(s){ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }
+let store = loadStore();
+
+function pad(n){ return String(n).padStart(2,"0"); }
+function dateKey(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function parseKey(k){ const [y,m,d]=k.split("-").map(Number); return new Date(y,m-1,d); }
+function diffDays(a,b){ return Math.round((b-a)/(24*60*60*1000)); }
+function sameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+
+function getTasksForDate(date){
+  const tasks = [];
+  const dow = date.getDay();
+  RULES.forEach((rule, idx) => {
+    let match = false;
+    if (rule.exactDates) match = rule.exactDates.includes(dateKey(date));
+    else if (rule.daily) match = true;
+    else if (rule.weekdays) {
+      match = rule.weekdays.includes(dow);
+      if (match && rule.biweekly) {
+        const start = new Date(date.getFullYear(),0,1);
+        const week = Math.floor(diffDays(start,date)/7);
+        match = week % 2 === 0;
+      }
+    }
+    else if (rule.everyN && rule.startDate) {
+      const start = parseKey(rule.startDate);
+      const d = diffDays(start,date);
+      match = d >= 0 && d % rule.everyN === 0;
+    }
+    else if (rule.dayOfMonth) {
+      match = date.getDate() === rule.dayOfMonth;
+      if (match && rule.fromMonth !== undefined) match = date.getMonth() >= rule.fromMonth;
+    }
+    if (match && rule.excludeWeekdays && rule.excludeWeekdays.includes(dow)) match = false;
+    if (!match) return;
+    let note = rule.note || "";
+    if (rule.alternating && rule.startDate) {
+      const start = parseKey(rule.startDate);
+      const d = diffDays(start,date);
+      const i = ((d % rule.alternating.length)+rule.alternating.length)%rule.alternating.length;
+      note = rule.alternating[i];
+    }
+    tasks.push({ id:`${idx}-${dateKey(date)}`, name:rule.name, note, cat:rule.cat||"check", time:rule.time||"" });
+  });
+  const order = { "утро":1, "утро/вечер":1, "день":2, "вечер":3 };
+  tasks.sort((a,b) => (order[a.time]||9)-(order[b.time]||9) || a.name.localeCompare(b.name,"ru"));
+  return tasks;
+}
+
+let current = new Date();
+let selectedKey = null;
+const gridEl = document.getElementById("grid");
+const monthLabelEl = document.getElementById("monthLabel");
+
+function renderCalendar(){
+  const year = current.getFullYear(), month = current.getMonth();
+  monthLabelEl.textContent = `${MONTHS[month]} ${year}`;
+  const firstDay = new Date(year,month,1);
+  let startDow = (firstDay.getDay()+6)%7;
+  const daysInMonth = new Date(year,month+1,0).getDate();
+  const today = new Date();
+  gridEl.innerHTML = "";
+  for (let i=0;i<startDow;i++){ const e=document.createElement("div"); e.className="day empty"; gridEl.appendChild(e); }
+  for (let d=1;d<=daysInMonth;d++){
+    const date = new Date(year,month,d);
+    const key = dateKey(date);
+    const tasks = getTasksForDate(date);
+    const dayEl = document.createElement("div");
+    dayEl.className = "day";
+    if (sameDay(date,today)) dayEl.classList.add("today");
+    if (key===selectedKey) dayEl.classList.add("selected");
+    const num = document.createElement("div"); num.className="day-num"; num.textContent=d; dayEl.appendChild(num);
+    const chips = document.createElement("div"); chips.className="chips";
+    tasks.slice(0,3).forEach(t => {
+      const c = document.createElement("div"); c.className=`chip ${t.cat}`;
+      c.textContent = t.name.replace(/^.*? — /,""); chips.appendChild(c);
+    });
+    if (tasks.length>3){ const m=document.createElement("div"); m.className="more"; m.textContent=`+${tasks.length-3}`; chips.appendChild(m); }
+    dayEl.appendChild(chips);
+    dayEl.addEventListener("click", () => { selectedKey=key; renderCalendar(); openPanel(date); });
+    gridEl.appendChild(dayEl);
+  }
+}
+
+const panelEl = document.getElementById("panel");
+const panelDateEl = document.getElementById("panelDate");
+const taskListEl = document.getElementById("taskList");
+const journalInputEl = document.getElementById("journalInput");
+const journalListEl = document.getElementById("journalList");
+let activeDateKey = null;
+
+function openPanel(date){
+  activeDateKey = dateKey(date);
+  panelDateEl.textContent = formatDate(date);
+  renderTasks(date);
+  renderJournal(activeDateKey);
+  journalInputEl.value = "";
+  panelEl.classList.add("open");
+}
+function closePanel(){ panelEl.classList.remove("open"); selectedKey=null; renderCalendar(); }
+document.getElementById("closePanel").addEventListener("click", closePanel);
+
+function formatDate(d){
+  const days=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
+  return `${d.getDate()} ${MONTHS[d.getMonth()].toLowerCase()} ${d.getFullYear()}, ${days[d.getDay()]}`;
+}
+
+function renderTasks(date){
+  const tasks = getTasksForDate(date);
+  taskListEl.innerHTML = "";
+  if (tasks.length===0){
+    const e=document.createElement("div"); e.className="empty-note"; e.textContent="На этот день дел нет 🌿";
+    taskListEl.appendChild(e); return;
+  }
+  tasks.forEach(t => {
+    const isDone = !!store.done[t.id];
+    const el = document.createElement("div");
+    el.className = "task" + (isDone?" done":"");
+    const check = document.createElement("div"); check.className="check"; check.textContent="✓";
+    const text = document.createElement("div"); text.className="task-text";
+    const name = document.createElement("div"); name.className="task-name"; name.textContent=t.name; text.appendChild(name);
+    if (t.note){ const n=document.createElement("div"); n.className="task-note"; n.textContent=t.note; text.appendChild(n); }
+    el.appendChild(check); el.appendChild(text);
+    el.addEventListener("click", () => {
+      if (store.done[t.id]) delete store.done[t.id]; else store.done[t.id]=true;
+      saveStore(store); renderTasks(date); renderCalendar();
+    });
+    taskListEl.appendChild(el);
+  });
+}
+
+function renderJournal(key){
+  journalListEl.innerHTML = "";
+  const entries = (store.notes && store.notes[key]) || [];
+  entries.forEach(entry => {
+    const el = document.createElement("div"); el.className="journal-entry";
+    const dateEl = document.createElement("div"); dateEl.className="journal-date"; dateEl.textContent=entry.date;
+    const textEl = document.createElement("div"); textEl.className="journal-text"; textEl.textContent=entry.text;
+    el.appendChild(dateEl); el.appendChild(textEl); journalListEl.appendChild(el);
+  });
+}
+
+document.getElementById("addNoteBtn").addEventListener("click", () => {
+  const text = journalInputEl.value.trim();
+  if (!text || !activeDateKey) return;
+  if (!store.notes) store.notes = {};
+  if (!store.notes[activeDateKey]) store.notes[activeDateKey] = [];
+  const now = new Date();
+  store.notes[activeDateKey].push({
+    date: `${pad(now.getDate())}.${pad(now.getMonth()+1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
+    text
+  });
+  saveStore(store);
+  journalInputEl.value = "";
+  renderJournal(activeDateKey);
+});
+
+document.getElementById("prevMonth").addEventListener("click", () => { current.setMonth(current.getMonth()-1); renderCalendar(); });
+document.getElementById("nextMonth").addEventListener("click", () => { current.setMonth(current.getMonth()+1); renderCalendar(); });
+
+renderCalendar();
+</script>
+</body>
+</html>
