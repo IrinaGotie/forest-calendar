@@ -221,6 +221,16 @@
   }
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  .report-block { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .report-block-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--moss-dark); font-weight: 700; margin-bottom: 4px; }
+  .report-block-item { font-size: 0.84rem; padding: 3px 0; color: var(--ink); }
+  .report-block.refuse { border-color: #e0b39e; background: #fbeee6; }
+  .report-block.temps { border-color: #8fb3cc; background: #e3edf4; }
+  .temp-input-box { background: var(--bg); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 12px; }
+  .temp-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .temp-row-name { flex: 0 0 80px; font-size: 0.8rem; font-weight: 600; color: var(--ink); }
+  .temp-input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 6px 8px; font-size: 0.8rem; color: var(--ink); font-family: inherit; }
 </style>
 </head>
 <body>
@@ -686,19 +696,101 @@ function renderTemp(){
 function renderReport(){
   const list = document.getElementById("reportList");
   list.innerHTML = "";
-  if (store.report.length === 0){
-    const e = document.createElement("div"); e.className="empty-note";
-    e.textContent = "Пока нет записей. Отмечай дела — они появятся здесь.";
-    list.appendChild(e); return;
-  }
-  store.report.forEach(r => {
-    const el = document.createElement("div"); el.className="report-item";
-    const dateEl = document.createElement("div"); dateEl.className="report-date"; dateEl.textContent = r.date.slice(5).split("-").reverse().join(".");
-    const iconEl = document.createElement("div"); iconEl.className="report-icon"; iconEl.textContent = r.icon;
-    const textEl = document.createElement("div"); textEl.className="report-text"; textEl.textContent = r.text;
-    el.appendChild(dateEl); el.appendChild(iconEl); el.appendChild(textEl);
-    list.appendChild(el);
+
+  const todayKey = dateKey(new Date());
+  const entries = store.report.filter(r => r.date === todayKey);
+
+  const dayTitle = document.createElement("div");
+  dayTitle.className = "report-group-title";
+  dayTitle.textContent = formatDate(new Date());
+  list.appendChild(dayTitle);
+
+  const eat = [], refuse = [], moved = [], clean = [], temps = [];
+  entries.forEach(r => {
+    const t = r.text || "";
+    if (r.icon === "⛔") refuse.push(t.replace(" — отказ",""));
+    else if (r.icon === "⏭") moved.push(t.replace(" — перенесено",""));
+    else if (r.icon === "🧹" || t.toLowerCase().includes("уборк")) clean.push(t.replace(" — сделано",""));
+    else if (r.icon === "📏") temps.push(t.replace(" — сделано",""));
+    else eat.push(t.replace(" — сделано",""));
   });
+
+  // Замеры температуры по каждой змее (сохранённые)
+  const snakeNames = ["Рубинчик", "Жорик", "Уголёк"];
+  snakeNames.forEach(name => {
+    const val = store.temps[todayKey + "|" + name];
+    if (val) temps.push(`${name}: ${val}`);
+  });
+
+  function addBlock(title, items, cls) {
+    if (!items.length) return;
+    const box = document.createElement("div");
+    box.className = "report-block " + (cls || "");
+    const h = document.createElement("div");
+    h.className = "report-block-title";
+    h.textContent = title;
+    box.appendChild(h);
+    items.forEach(it => {
+      const li = document.createElement("div");
+      li.className = "report-block-item";
+      li.textContent = it;
+      box.appendChild(li);
+    });
+    list.appendChild(box);
+  }
+
+  addBlock("🍽 Поели", eat, "eat");
+  addBlock("⛔ Отказ", refuse, "refuse");
+  addBlock("⏭ Перенесено", moved, "moved");
+  addBlock("🧹 Уборка", clean, "clean");
+  addBlock("🌡 Замеры t°", temps, "temps");
+
+  if (!eat.length && !refuse.length && !moved.length && !clean.length && !temps.length) {
+    const e = document.createElement("div");
+    e.className = "empty-note";
+    e.textContent = "Сегодня ещё нет записей. Отмечай дела — они появятся здесь.";
+    list.appendChild(e);
+  }
+
+  // Поля ввода температуры
+  const tempBox = document.createElement("div");
+  tempBox.className = "temp-input-box";
+  tempBox.innerHTML = `<div class="report-block-title">🌡 Ввести замеры (холодная – тёплая)</div>`;
+
+  snakeNames.forEach(name => {
+    const row = document.createElement("div");
+    row.className = "temp-row";
+    row.innerHTML = `
+      <div class="temp-row-name">${name}</div>
+      <input class="temp-input cold" type="text" placeholder="хол.">
+      <input class="temp-input warm" type="text" placeholder="тёпл.">
+    `;
+    tempBox.appendChild(row);
+  });
+
+  const saveBtn = document.createElement("button");
+  saveBtn.className = "add-shed-btn";
+  saveBtn.style.marginTop = "8px";
+  saveBtn.textContent = "＋ Сохранить замеры";
+  saveBtn.addEventListener("click", () => {
+    const rows = tempBox.querySelectorAll(".temp-row");
+    const tk = dateKey(new Date());
+    let any = false;
+    rows.forEach(row => {
+      const name = row.querySelector(".temp-row-name").textContent;
+      const cold = row.querySelector(".temp-input.cold").value.trim();
+      const warm = row.querySelector(".temp-input.warm").value.trim();
+      if (cold || warm) {
+        store.temps[tk + "|" + name] = `${cold || "?"}°–${warm || "?"}°`;
+        any = true;
+      }
+    });
+    if (!any) return;
+    saveStore(store);
+    renderReport();
+  });
+  tempBox.appendChild(saveBtn);
+  list.appendChild(tempBox);
 }
 
 document.querySelectorAll(".tab-btn").forEach(btn => {
