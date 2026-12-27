@@ -527,38 +527,54 @@ function renderTasks(date){
     const title = document.createElement("div"); title.className = "group-title";
     title.innerHTML = `<span>${CAT_ICON[cat]} ${CAT_LABEL[cat]}</span><span class="cnt">${byCat[cat].length}</span>`;
     group.appendChild(title);
+
+    const listWrap = document.createElement("div");
+    listWrap.className = "task-list";
+    listWrap.style.display = "none";
+
     byCat[cat].forEach(t => {
       const el = document.createElement("div"); el.className = "task";
       const text = document.createElement("div"); text.className="task-text";
       const name = document.createElement("div"); name.className="task-name"; name.textContent=t.name;
       text.appendChild(name);
       if (t.note){ const n=document.createElement("div"); n.className="task-note"; n.textContent=t.note; text.appendChild(n); }
-      const actions = document.createElement("div"); actions.className="task-actions";
-      const ok = document.createElement("button"); ok.className="act-btn ok"; ok.textContent="✅";
-      ok.addEventListener("click", (e) => {
-        e.stopPropagation();
-        store.done[t.id] = true;
-        addReport(CAT_ICON[t.cat] || "✅", `${t.name} — сделано`, dateKey(date));
-        saveStore(store); renderTasks(date); renderCalendar();
+      el.appendChild(text);
+
+      el.addEventListener("click", () => {
+        // открываем компактное меню
+        if (el.querySelector(".task-menu")) return;
+        const menu = document.createElement("div"); menu.className="task-menu";
+        menu.innerHTML = `
+          <button class="act-btn ok">✅ Сделано</button>
+          <button class="act-btn no">⛔ Отказ</button>
+          <button class="act-btn later">⏭ Перенести</button>
+        `;
+        menu.querySelector(".ok").addEventListener("click", (e) => {
+          e.stopPropagation(); store.done[t.id] = true;
+          addReport(CAT_ICON[t.cat] || "✅", `${t.name} — сделано`, dateKey(date));
+          saveStore(store); renderTasks(date); renderCalendar();
+        });
+        menu.querySelector(".no").addEventListener("click", (e) => {
+          e.stopPropagation(); store.done[t.id] = true;
+          addReport("⛔", `${t.name} — отказ`, dateKey(date));
+          saveStore(store); renderTasks(date); renderCalendar();
+        });
+        menu.querySelector(".later").addEventListener("click", (e) => {
+          e.stopPropagation(); store.done[t.id] = true;
+          addReport("⏭", `${t.name} — перенесено`, dateKey(date));
+          saveStore(store); renderTasks(date); renderCalendar();
+        });
+        el.appendChild(menu);
       });
-      const no = document.createElement("button"); no.className="act-btn no"; no.textContent="⛔";
-      no.addEventListener("click", (e) => {
-        e.stopPropagation();
-        store.done[t.id] = true;
-        addReport("⛔", `${t.name} — отказ`, dateKey(date));
-        saveStore(store); renderTasks(date); renderCalendar();
-      });
-      const later = document.createElement("button"); later.className="act-btn later"; later.textContent="⏭";
-      later.addEventListener("click", (e) => {
-        e.stopPropagation();
-        store.done[t.id] = true;
-        addReport("⏭", `${t.name} — перенесено`, dateKey(date));
-        saveStore(store); renderTasks(date); renderCalendar();
-      });
-      actions.appendChild(ok); actions.appendChild(no); actions.appendChild(later);
-      el.appendChild(text); el.appendChild(actions);
-      group.appendChild(el);
+
+      listWrap.appendChild(el);
     });
+
+    title.addEventListener("click", () => {
+      listWrap.style.display = listWrap.style.display === "none" ? "block" : "none";
+    });
+
+    group.appendChild(listWrap);
     taskListEl.appendChild(group);
   });
 }
@@ -567,7 +583,7 @@ function renderNorms(date){
   const tasks = getTasksForDate(date);
   const refs = [...new Set(tasks.map(t => t.ref).filter(Boolean))];
   if (refs.length === 0) { normsBoxEl.style.display = "none"; return; }
-  normsBoxEl.style.display = "block";
+  normsBoxEl.style.display = "none";
   normsBoxEl.innerHTML = refs.slice(0,3).map(id => {
     const r = REFERENCE[id];
     if (!r) return "";
