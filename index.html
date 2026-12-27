@@ -236,6 +236,7 @@
   .task-text { flex: 1 1 100%; }
   .task-menu { display: flex; gap: 6px; margin-top: 6px; width: 100%; }
   .task-menu .act-btn { flex: 1; width: auto; height: 32px; font-size: 0.72rem; padding: 0 4px; }
+.egg-input-box { background: var(--bg); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -598,6 +599,37 @@ function renderTasks(date){
     group.appendChild(listWrap);
     taskListEl.appendChild(group);
   });
+
+  // Ввод температуры инкубации (если в этот день есть замер яиц)
+  const hasEgg = all.some(t => t.cat === "egg" && /замер/i.test(t.name));
+  if (hasEgg) {
+    const k = dateKey(date);
+    const saved = store.temps[k + "|egg"] || "";
+    const box = document.createElement("div");
+    box.className = "egg-input-box";
+    box.innerHTML = `<div class="report-block-title">🥚 Ввести температуру инкубации (например 26-28)</div>`;
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "journal-input";
+    inp.style.cssText = "min-height:38px;padding:6px 10px;width:100%;margin-top:6px;";
+    inp.value = saved;
+    inp.placeholder = "26-28";
+    box.appendChild(inp);
+    const btn = document.createElement("button");
+    btn.className = "add-shed-btn";
+    btn.style.marginTop = "6px";
+    btn.textContent = "＋ Сохранить";
+    btn.addEventListener("click", () => {
+      const v = inp.value.trim();
+      if (v === "") delete store.temps[k + "|egg"];
+      else store.temps[k + "|egg"] = v;
+      saveStore(store);
+      renderTemp();
+      renderReport();
+    });
+    box.appendChild(btn);
+    taskListEl.appendChild(box);
+  }
 }
 
 function renderNorms(date){
@@ -705,6 +737,7 @@ function renderTemp(){
   for (let i=0;i<startDow;i++){ const e=document.createElement("div"); grid.appendChild(e); }
   const daysInMonth = new Date(year,month+1,0).getDate();
   const today = new Date();
+  const snakes = [["Р","Рубинчик"],["Ж","Жорик"],["У","Уголёк"]];
 
   for (let d=1; d<=daysInMonth; d++){
     const date = new Date(year,month,d);
@@ -729,15 +762,27 @@ function renderTemp(){
       cell.appendChild(ctrl);
     }
 
+    snakes.forEach(([short, full]) => {
+      const v = store.temps[key + "|" + full];
+      if (v) {
+        const m = document.createElement("div"); m.className="temp-mark"; m.textContent = short + ": " + v;
+        cell.appendChild(m);
+      }
+    });
+
     cell.addEventListener("click", () => {
-      const eggNow = store.temps[key + "|egg"] || "";
-      const egg = prompt("Температура инкубации на " + d + "." + pad(month+1) + " (например 26-28; пусто — удалить):", eggNow);
-      if (egg === null) return;
-      if (egg.trim() === "") delete store.temps[key + "|egg"];
-      else store.temps[key + "|egg"] = egg.trim();
+      // окно для змей
+      const parts = [];
+      snakes.forEach(([short, full]) => {
+        const cur = store.temps[key + "|" + full] || "";
+        const v = prompt(full + " на " + d + "." + pad(month+1) + " — холодная-тёплая (например 24-32; пусто — удалить):", cur);
+        if (v === null) return;
+        if (v.trim() === "") delete store.temps[key + "|" + full];
+        else store.temps[key + "|" + full] = v.trim();
+      });
       saveStore(store);
       renderTemp();
-      if (typeof renderReport === "function") renderReport();
+      renderReport();
     });
 
     grid.appendChild(cell);
@@ -804,44 +849,6 @@ function renderReport(){
   }
 
   // Поля ввода температуры
-  const tempBox = document.createElement("div");
-  tempBox.className = "temp-input-box";
-  tempBox.innerHTML = `<div class="report-block-title">🌡 Ввести замеры (холодная – тёплая)</div>`;
-
-  snakeNames.forEach(name => {
-    const row = document.createElement("div");
-    row.className = "temp-row";
-    row.innerHTML = `
-      <div class="temp-row-name">${name}</div>
-      <input class="temp-input cold" type="text" placeholder="хол.">
-      <input class="temp-input warm" type="text" placeholder="тёпл.">
-    `;
-    tempBox.appendChild(row);
-  });
-
-  const saveBtn = document.createElement("button");
-  saveBtn.className = "add-shed-btn";
-  saveBtn.style.marginTop = "8px";
-  saveBtn.textContent = "＋ Сохранить замеры";
-  saveBtn.addEventListener("click", () => {
-    const rows = tempBox.querySelectorAll(".temp-row");
-    const tk = dateKey(new Date());
-    let any = false;
-    rows.forEach(row => {
-      const name = row.querySelector(".temp-row-name").textContent;
-      const cold = row.querySelector(".temp-input.cold").value.trim();
-      const warm = row.querySelector(".temp-input.warm").value.trim();
-      if (cold || warm) {
-        store.temps[tk + "|" + name] = `${cold || "?"}°–${warm || "?"}°`;
-        any = true;
-      }
-    });
-    if (!any) return;
-    saveStore(store);
-    renderReport();
-  });
-  tempBox.appendChild(saveBtn);
-  list.appendChild(tempBox);
 }
 
 document.querySelectorAll(".tab-btn").forEach(btn => {
