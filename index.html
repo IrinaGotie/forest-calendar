@@ -296,7 +296,16 @@
   <div class="panel-handle"></div>
   <div class="panel-head">
     <div class="panel-date" id="panelDate"></div>
-  <button id="addExtraBtn" class="add-shed-btn" style="margin-bottom:8px;">＋ Добавить дело на этот день</button>
+  
+  <details id="extraFormWrap" style="margin-bottom:8px;">
+    <summary class="add-shed-btn" style="cursor:pointer;">＋ Добавить дело на этот день</summary>
+    <div style="background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px;margin-top:6px;">
+      <input id="extraName" type="text" placeholder="Название (например: Ахатина — кормление)" class="journal-input" style="min-height:38px;padding:6px 10px;width:100%;margin-bottom:6px;">
+      <div id="extraCatBtns" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;"></div>
+      <button id="extraSave" class="add-shed-btn">Сохранить</button>
+    </div>
+  </details>
+
     <button class="close-btn" id="closePanel">✕</button>
   </div>
 
@@ -842,20 +851,58 @@ function renderAll(){ renderCalendar(); renderShed(); renderTemp(); renderReport
 
 /* --- ДОБАВЛЕНИЕ СВОЕГО ДЕЛА --- */
 /* addExtraHandler */
-document.getElementById("addExtraBtn").addEventListener("click", () => {
-  if (!activeDateObj) return;
-  const name = prompt("Что сделать? (например: Ахатина — грунт)");
-  if (!name) return;
-  const catRaw = prompt("Категория: food / water / egg / check / clean / special / container", "clean");
-  const cat = CAT[catRaw] || CAT.clean;
-  const id = "extra-" + Date.now();
-  if (!store.extras) store.extras = {};
-  if (!store.extras[activeDateKey]) store.extras[activeDateKey] = [];
-  store.extras[activeDateKey].push({ id, name, cat });
-  saveStore(store);
-  renderTasks(activeDateObj);
-  renderCalendar();
-});
+
+/* --- ДОБАВЛЕНИЕ СВОЕГО ДЕЛА (форма, без prompt) --- */
+(function(){
+  const catBtns = document.getElementById("extraCatBtns");
+  const cats = [
+    ["food","🌿 Кормление"],
+    ["water","💧 Опрыскивание"],
+    ["egg","🥚 Яйца"],
+    ["check","📏 Замеры"],
+    ["clean","🧹 Уборка"],
+    ["special","✨ Добавки"],
+    ["container","📦 Контейнеры"]
+  ];
+  let selectedCat = "clean";
+  cats.forEach(([key,label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tab-btn";
+    b.style.cssText = "flex:0 0 auto;padding:6px 10px;font-size:0.72rem;background:var(--card);border:1px solid var(--line);";
+    b.textContent = label;
+    b.dataset.cat = key;
+    b.addEventListener("click", () => {
+      selectedCat = key;
+      catBtns.querySelectorAll("button").forEach(x => {
+        x.style.background = "var(--card)";
+        x.style.borderColor = "var(--line)";
+      });
+      b.style.background = "#eef4ea";
+      b.style.borderColor = "var(--moss)";
+    });
+    catBtns.appendChild(b);
+  });
+  // выбираем по умолчанию "Уборка"
+  const def = catBtns.querySelector('[data-cat="clean"]');
+  if (def) { def.style.background = "#eef4ea"; def.style.borderColor = "var(--moss)"; }
+
+  document.getElementById("extraSave").addEventListener("click", () => {
+    const nameEl = document.getElementById("extraName");
+    const name = nameEl.value.trim();
+    if (!name || !activeDateKey) return;
+    const id = "extra-" + Date.now();
+    if (!store.extras) store.extras = {};
+    if (!store.extras[activeDateKey]) store.extras[activeDateKey] = [];
+    store.extras[activeDateKey].push({ id, name, cat: CAT[selectedCat] || CAT.clean });
+    saveStore(store);
+    nameEl.value = "";
+    document.getElementById("extraFormWrap").open = false;
+    renderTasks(activeDateObj);
+    renderCalendar();
+  });
+})();
+
 
 renderAll();
 </script>
