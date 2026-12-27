@@ -15,6 +15,7 @@
     --moss: #6f8f6a; --moss-dark: #4f6b4c;
     --sage: #b7c9b0; --clay: #c9a68a; --gold: #d9c58a;
     --blue: #9bbbd0; --line: #d8d2c0; --done: #5c8a5c;
+    --warn: #c97a5a;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -85,7 +86,7 @@
   .chip.container { background: #b9c7a8; color: #2f3a25; }
 
   .panel {
-    position: fixed; left: 0; right: 0; bottom: 0; max-height: 82vh;
+    position: fixed; left: 0; right: 0; bottom: 0; max-height: 86vh;
     background: var(--card); border-top-left-radius: 24px; border-top-right-radius: 24px;
     border-top: 1px solid var(--line);
     box-shadow: 0 -8px 30px rgba(47,58,47,0.12);
@@ -100,7 +101,6 @@
     width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--line);
     background: var(--bg); color: var(--ink-soft); font-size: 1.1rem; cursor: pointer;
   }
-
   .group { margin-bottom: 12px; }
   .group-title {
     font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.7px;
@@ -126,6 +126,13 @@
   .task.done .task-name { color: var(--ink-soft); text-decoration: line-through; }
   .task-note { font-size: 0.72rem; color: var(--ink-soft); margin-top: 2px; line-height: 1.3; }
   .empty-note { font-size: 0.8rem; color: var(--ink-soft); padding: 8px 2px; }
+
+  .norms-box {
+    background: #f7f4e9; border: 1px solid var(--line);
+    border-radius: 12px; padding: 8px 10px; margin-bottom: 10px;
+    font-size: 0.74rem; line-height: 1.4; color: var(--ink);
+  }
+  .norms-box b { color: var(--moss-dark); }
 
   .journal-box { display: flex; gap: 8px; margin-top: 6px; }
   .journal-input {
@@ -177,6 +184,31 @@
   .temp-cell.today { outline: 2px solid var(--gold); }
   .temp-num { font-weight: 700; font-size: 0.78rem; }
   .temp-mark { font-size: 0.6rem; }
+
+  .ref-card {
+    background: var(--bg); border: 1px solid var(--line);
+    border-radius: 12px; margin-bottom: 6px; overflow: hidden;
+  }
+  .ref-card summary {
+    list-style: none; padding: 9px 10px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    font-weight: 700; font-size: 0.8rem; color: var(--moss-dark);
+  }
+  .ref-card summary::-webkit-details-marker { display: none; }
+  .ref-card summary::after { content: "＋"; font-size: 0.95rem; color: var(--ink-soft); font-weight: 400; }
+  .ref-card[open] summary::after { content: "－"; }
+  .ref-body { padding: 0 10px 10px; font-size: 0.74rem; line-height: 1.4; }
+  .ref-row { margin-bottom: 4px; }
+  .ref-row b { color: var(--moss-dark); }
+  .ref-flag { color: var(--warn); font-weight: 600; }
+  .ref-src { font-size: 0.64rem; color: var(--ink-soft); margin-top: 5px; }
+
+  .risk-banner {
+    background: #fbeee6; border: 1px solid #e0b39e; color: #7a4229;
+    border-radius: 12px; padding: 8px 10px; margin-bottom: 8px;
+    font-size: 0.74rem; line-height: 1.4;
+  }
+
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -234,13 +266,19 @@
     <div class="panel-date" id="panelDate"></div>
     <button class="close-btn" id="closePanel">✕</button>
   </div>
+
+  <div class="norms-box" id="normsBox" style="display:none;"></div>
   <div id="taskList"></div>
+
   <div class="group-title" style="border-left-color: var(--clay);">Заметка дня</div>
   <div class="journal-box">
     <textarea class="journal-input" id="journalInput" placeholder="Короткая заметка…"></textarea>
     <button class="add-note-btn" id="addNoteBtn">＋</button>
   </div>
   <div id="journalList"></div>
+
+  <div class="group-title" style="border-left-color: var(--blue); margin-top:16px;">Справочник (нормы и флаги)</div>
+  <div id="refList"></div>
 </div>
 
 <script>
@@ -250,45 +288,62 @@ const CAT_ORDER = ["food","water","egg","check","clean","special","container"];
 const CAT_LABEL = { food:"Кормление", water:"Опрыскивание / вода", egg:"Яйца / инкубация", check:"Замеры и проверки", clean:"Уборка", special:"Добавки и особое", container:"Контейнеры" };
 
 const RULES = [
-  { name:"Рубинчик — кормление", note:"1 опушёнок, среда", cat:CAT.food, weekdays:[3], time:"утро" },
-  { name:"Жорик — кормление", note:"1 бегунок, понедельник", cat:CAT.food, weekdays:[1], time:"утро" },
-  { name:"Уголёк — кормление", note:"1 взрослая мышь, каждые 10 дней", cat:CAT.food, everyN:10, startDate:"2025-12-23", time:"утро" },
-  { name:"Змеи — поилки", note:"замена воды у всех змей + Чук", cat:CAT.water, everyN:2, startDate:"2025-12-27", time:"утро" },
-  { name:"Змеи — замеры t°", note:"тёплая и холодная зона", cat:CAT.check, weekdays:[4], time:"утро" },
-  { name:"Змеи — взвешивание", note:"раз в месяц, с февраля", cat:CAT.check, dayOfMonth:1, fromMonth:1, time:"утро" },
+  { name:"Рубинчик — кормление", note:"1 опушёнок, среда", cat:CAT.food, weekdays:[3], time:"утро", ref:"corn" },
+  { name:"Жорик — кормление", note:"1 бегунок, понедельник", cat:CAT.food, weekdays:[1], time:"утро", ref:"hog" },
+  { name:"Уголёк — кормление", note:"1 взрослая мышь, каждые 10 дней", cat:CAT.food, everyN:10, startDate:"2025-12-23", time:"утро", ref:"bull" },
+  { name:"Змеи — поилки", note:"замена воды у всех змей + Чук", cat:CAT.water, everyN:2, startDate:"2025-12-27", time:"утро", ref:"snakes" },
+  { name:"Змеи — замеры t°", note:"тёплая и холодная зона", cat:CAT.check, weekdays:[4], time:"утро", ref:"snakes" },
+  { name:"Змеи — взвешивание", note:"раз в месяц, с февраля", cat:CAT.check, dayOfMonth:1, fromMonth:1, time:"утро", ref:"snakes" },
 
-  { name:"Кузнечики — листья", note:"утро и вечер, свежие", cat:CAT.food, daily:true, time:"утро/вечер" },
-  { name:"Кузнечики — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер" },
-  { name:"Кузнечики — уборка листьев", note:"убрать старые", cat:CAT.clean, daily:true, time:"вечер" },
-  { name:"Кузнечики — кальций с D3", note:"посыпать листья", cat:CAT.special, weekdays:[1,4], time:"утро" },
-  { name:"Кузнечики — гаммарус", note:"щепотка", cat:CAT.food, weekdays:[2,6], time:"утро" },
-  { name:"Кузнечики — смесь для бражников", note:"маленькая порция", cat:CAT.food, weekdays:[5], time:"утро" },
-  { name:"Кузнечики — грунт", note:"верхний слой", cat:CAT.clean, weekdays:[0], time:"день" },
+  { name:"Кузнечики — листья", note:"утро и вечер, свежие", cat:CAT.food, daily:true, time:"утро/вечер", ref:"cricket" },
+  { name:"Кузнечики — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер", ref:"cricket" },
+  { name:"Кузнечики — уборка листьев", note:"убрать старые", cat:CAT.clean, daily:true, time:"вечер", ref:"cricket" },
+  { name:"Кузнечики — кальций с D3", note:"посыпать листья", cat:CAT.special, weekdays:[1,4], time:"утро", ref:"cricket" },
+  { name:"Кузнечики — гаммарус", note:"щепотка", cat:CAT.food, weekdays:[2,6], time:"утро", ref:"cricket" },
+  { name:"Кузнечики — смесь для бражников", note:"маленькая порция", cat:CAT.food, weekdays:[5], time:"утро", ref:"cricket" },
+  { name:"Кузнечики — грунт", note:"верхний слой", cat:CAT.clean, weekdays:[0], time:"день", ref:"cricket" },
 
-  { name:"Ластик (паук) — кормление", note:"каждые 5 дней", cat:CAT.food, everyN:5, startDate:"2025-12-24", time:"день" },
-  { name:"Ластик (паук) — опрыскивание", note:"вечером, каждые 2 дня", cat:CAT.water, everyN:2, startDate:"2025-12-28", time:"вечер" },
-  { name:"Палочники — свежие листья", note:"каждые 3 дня", cat:CAT.food, everyN:3, startDate:"2025-12-28", time:"утро" },
-  { name:"Палочники — сухие листья", note:"замена раз в неделю", cat:CAT.food, weekdays:[0], time:"день" },
-  { name:"Палочники — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер" },
-  { name:"Ахатина — питание + кальций", note:"ежедневно, свежие овощи/зелень", cat:CAT.food, daily:true, time:"утро" },
-  { name:"Ахатина — гаммарус", note:"2 раза в неделю", cat:CAT.food, weekdays:[2,6], time:"утро" },
-  { name:"Ахатина — кальций с D3", note:"1–2 раза в неделю", cat:CAT.special, weekdays:[1,4], time:"утро" },
-  { name:"Ахатина — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер" },
-  { name:"Контейнерный день", note:"мокрицы + улитки, еда + проверка", cat:CAT.container, everyN:3, startDate:"2025-12-29", time:"день" },
+  { name:"Ластик (паук) — кормление", note:"каждые 5 дней", cat:CAT.food, everyN:5, startDate:"2025-12-24", time:"день", ref:"spider" },
+  { name:"Ластик (паук) — опрыскивание", note:"вечером, каждые 2 дня", cat:CAT.water, everyN:2, startDate:"2025-12-28", time:"вечер", ref:"spider" },
+  { name:"Палочники — свежие листья", note:"каждые 3 дня", cat:CAT.food, everyN:3, startDate:"2025-12-28", time:"утро", ref:"stick" },
+  { name:"Палочники — сухие листья", note:"замена раз в неделю", cat:CAT.food, weekdays:[0], time:"день", ref:"stick" },
+  { name:"Палочники — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер", ref:"stick" },
+  { name:"Ахатина — питание + кальций", note:"ежедневно, свежие овощи/зелень", cat:CAT.food, daily:true, time:"утро", ref:"snail" },
+  { name:"Ахатина — гаммарус", note:"2 раза в неделю", cat:CAT.food, weekdays:[2,6], time:"утро", ref:"snail" },
+  { name:"Ахатина — кальций с D3", note:"1–2 раза в неделю", cat:CAT.special, weekdays:[1,4], time:"утро", ref:"snail" },
+  { name:"Ахатина — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер", ref:"snail" },
+  { name:"Контейнерный день", note:"мокрицы + улитки, еда + проверка", cat:CAT.container, everyN:3, startDate:"2025-12-29", time:"день", ref:"container" },
 
-  { name:"Траурные гекконы — кормление", note:"чередование: дрозофилы / пюре", cat:CAT.food, everyN:1, startDate:"2025-12-28", excludeWeekdays:[0], time:"утро", alternating:["Дрозофилы + кальций","Геконье пюре"] },
-  { name:"Траурные гекконы — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер" },
-  { name:"Траурные гекконы — кальций", note:"без D3, раз в 2 недели", cat:CAT.special, weekdays:[0], biweekly:true, time:"утро" },
-  { name:"Чук — опрыскивание", note:"1 раз в день, вечером, 70–80%", cat:CAT.water, daily:true, time:"вечер" },
-  { name:"Чук — приучение к пинцету", note:"с 29.12, пробовать", cat:CAT.food, everyN:1, startDate:"2025-12-29", time:"день" },
-  { name:"Чук — мучные черви", note:"1 раз в неделю, не обязательно", cat:CAT.food, weekdays:[6], time:"день" },
+  { name:"Траурные гекконы — кормление", note:"чередование: дрозофилы / пюре", cat:CAT.food, everyN:1, startDate:"2025-12-28", excludeWeekdays:[0], time:"утро", alternating:["Дрозофилы + кальций","Геконье пюре"], ref:"mourning" },
+  { name:"Траурные гекконы — опрыскивание", note:"2 раза в день", cat:CAT.water, daily:true, time:"утро/вечер", ref:"mourning" },
+  { name:"Траурные гекконы — кальций", note:"без D3, раз в 2 недели", cat:CAT.special, weekdays:[0], biweekly:true, time:"утро", ref:"mourning" },
+  { name:"Чук — опрыскивание", note:"1 раз в день, вечером, 70–80%", cat:CAT.water, daily:true, time:"вечер", ref:"chuk" },
+  { name:"Чук — приучение к пинцету", note:"с 29.12, пробовать", cat:CAT.food, everyN:1, startDate:"2025-12-29", time:"день", ref:"chuk" },
+  { name:"Чук — мучные черви", note:"1 раз в неделю, не обязательно", cat:CAT.food, weekdays:[6], time:"день", ref:"chuk" },
 
-  { name:"Яйца архахатин — замер t°", note:"утро и вечер, 26–28°C, осмотр на плесень", cat:CAT.egg, daily:true, time:"утро/вечер" },
-  { name:"Яйца архахатин — вылупление", note:"оставить на 3 дня, потом отселить", cat:CAT.egg, exactDates:["2026-01-14"] },
-  { name:"Яйца палочника — замер t°", note:"вечером, 26–28°C, осмотр на плесень", cat:CAT.egg, daily:true, time:"вечер" }
+  { name:"Яйца архахатин — замер t°", note:"утро и вечер, 26–28°C, осмотр на плесень", cat:CAT.egg, daily:true, time:"утро/вечер", ref:"eggA" },
+  { name:"Яйца архахатин — вылупление", note:"оставить на 3 дня, потом отселить", cat:CAT.egg, exactDates:["2026-01-14"], ref:"eggA" },
+  { name:"Яйца палочника — замер t°", note:"вечером, 26–28°C, осмотр на плесень", cat:CAT.egg, daily:true, time:"вечер", ref:"eggS" }
 ];
 
-const STORE_KEY = "forest_calendar_v2";
+/* Справочник */
+const REFERENCE = {
+  corn: { name:"Маисовый полоз (Рубинчик)", temp:"тёплый 28–30°C, холодный 24–26°C, ночь 22–24°C", hum:"50–60%", feed:"1 опушёнок раз в 7 дней (ср)", shed:"мутное пузо + глаза → влажная камера, не кормить", flags:"отказ от еды > 10 дней; затяжная линька > 10 дней; вялость", note:"взвешивание раз в месяц (с февраля)" },
+  hog: { name:"Свиноносый уж (Жорик)", temp:"тёплый 30–32°C, холодный 24–26°C", hum:"40–50%", feed:"1 бегунок раз в 7 дней (пн)", shed:"мутное пузо + глаза → влажная камера, не кормить", flags:"отказ от еды > 10 дней; вялость", note:"грунт 5–7 см, любит рыть" },
+  bull: { name:"Бычья змея (Уголёк)", temp:"тёплый 28–30°C, холодный 24–26°C", hum:"40–50%", feed:"1 взрослая мышь каждые 10 дней", shed:"мутное пузо + глаза → влажная камера, не кормить", flags:"отказ от еды > 12 дней; резкое снижение веса; вялость", note:"следим за весом — цель снижение; взвешивание раз в месяц" },
+  cricket: { name:"Кузнечики Siliquofera grandis (5 нимф L1)", temp:"днём 26–30°C, ночью 20–22°C", hum:"60–70%, опрыскивание 2 р/день", feed:"свежие листья ежедневно; гаммарус 2 р/нед; смесь 1 р/нед", shed:"висят вниз головой; не трогать, шкурки не убирать сразу", flags:"отказ от листьев > 2 дней; вялость; деформация при линьке", note:"кальций с D3 (пн/чт), UVB желателен" },
+  spider: { name:"Паук Tliltocatl vagans (Ластик, L1)", temp:"24–28°C", hum:"60–70%, опрыскивание 1 р/2 дня вечером", feed:"1 раз в 5 дней (интервал 4)", shed:"потемнение брюшка, отказ от еды, валяется на спине → не трогать, не кормить, увлажнить", flags:"отказ от еды > 7 дней (вне линьки); вялость; плесень", note:"не кормить во время линьки, не трогать" },
+  stick: { name:"Палочники анамские (2 нимфы + 1 предимаго)", temp:"22–26°C", hum:"60–70%, опрыскивание 2 р/день", feed:"свежие листья каждые 3 дня; сухие дубовые — раз в неделю", shed:"не трогать, шкурки не убирать сразу", flags:"отказ от листьев > 3 дней; вялость; плесень", note:"не переувлажнять" },
+  snail: { name:"Ахатина ретикулята (слабый панцирь)", temp:"24–28°C", hum:"70–80%, опрыскивание 2 р/день", feed:"ежедневно овощи/зелень + кальций; гаммарус 2 р/нед; D3 1–2 р/нед", shed:"рост панциря — кальций обязателен; не тревожить", flags:"размягчение/трещины панциря; отказ от еды > 2 дней; втянутость", note:"слабый панцирь — кальций ежедневно, D3 1–2 р/нед (не больше)" },
+  mourning: { name:"Траурные гекконы (2, ~6 см)", temp:"24–28°C", hum:"60–70%, опрыскивание 2 р/день", feed:"чередование дрозофилы+кальций / пюре; вс — выходной", shed:"облизывает всё → влажная камера, не трогать", flags:"отказ от еды > 2 дней; вялость; сухость кожи", note:"кальций без D3 раз в 2 недели (есть лампа)" },
+  chuk: { name:"Мадагаскарский земляной геккон (Чук)", temp:"24–28°C", hum:"70–80%, опрыскивание 1 р/день вечером", feed:"сверчки в террариуме; с 29.12 — приучение к пинцету; мучные черви 1 р/нед (не обязательно)", shed:"облизывает всё → влажная камера, не трогать", flags:"отказ от еды > 3 дней; вялость; сухость кожи", note:"приручение: спокойно, без стресса, короткие сессии; динамика — в заметках" },
+  snakes: { name:"Змеи (общее)", temp:"тёплый угол 28–30°C, холодный 24–26°C", hum:"40–60% (зависит от вида)", feed:"по расписанию вида", shed:"мутное пузо + глаза → влажная камера, не кормить", flags:"отказ от еды > 10–12 дней; вялость; затяжная линька", note:"замеры t° по четвергам; взвешивание раз в месяц" },
+  container: { name:"Контейнерные (5 видов мокриц + дендрофаги)", temp:"комнатная", hum:"по виду", feed:"свежая еда каждые 3 дня (иногда 2)", shed:"—", flags:"плесень; массовая гибель; пересыхание", note:"«Контейнерный день» — еда + проверка" },
+  eggA: { name:"Яйца архахатин (4 шт., кладка 14.12)", temp:"26–28°C (замер 2 р/день)", hum:"по мере необходимости, осмотр на плесень", feed:"—", shed:"вылупление ~14.01; оставить на 3 дня, потом отселить", flags:"температура вне 26–28°C; плесень; пересыхание", note:"ожидаемое вылупление 14.01" },
+  eggS: { name:"Яйца палочника (4 шт.)", temp:"26–28°C (замер вечером)", hum:"по мере необходимости, осмотр на плесень", feed:"—", shed:"вылупление хаотичное, дата открыта", flags:"температура вне 26–28°C; плесень; пересыхание", note:"осмотр на плесень при каждом замере" }
+};
+
+const STORE_KEY = "forest_calendar_v3";
 function loadStore(){ try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { done:{}, notes:{}, sheds:[], temps:{} }; } catch { return { done:{}, notes:{}, sheds:[], temps:{} }; } }
 function saveStore(s){ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }
 let store = loadStore();
@@ -333,7 +388,7 @@ function getTasksForDate(date){
       const i = ((d % rule.alternating.length)+rule.alternating.length)%rule.alternating.length;
       note = rule.alternating[i];
     }
-    tasks.push({ id:`${idx}-${dateKey(date)}`, name:rule.name, note, cat:rule.cat||"check", time:rule.time||"" });
+    tasks.push({ id:`${idx}-${dateKey(date)}`, name:rule.name, note, cat:rule.cat||"check", time:rule.time||"", ref:rule.ref||"" });
   });
   const order = { "утро":1, "утро/вечер":1, "день":2, "вечер":3 };
   tasks.sort((a,b) => (order[a.time]||9)-(order[b.time]||9) || a.name.localeCompare(b.name,"ru"));
@@ -386,6 +441,8 @@ const panelDateEl = document.getElementById("panelDate");
 const taskListEl = document.getElementById("taskList");
 const journalInputEl = document.getElementById("journalInput");
 const journalListEl = document.getElementById("journalList");
+const normsBoxEl = document.getElementById("normsBox");
+const refListEl = document.getElementById("refList");
 let activeDateKey = null;
 
 function openPanel(date){
@@ -393,6 +450,8 @@ function openPanel(date){
   panelDateEl.textContent = formatDate(date);
   renderTasks(date);
   renderJournal(activeDateKey);
+  renderNorms(date);
+  renderRefs();
   journalInputEl.value = "";
   panelEl.classList.add("open");
 }
@@ -436,6 +495,41 @@ function renderTasks(date){
   });
 }
 
+function renderNorms(date){
+  const tasks = getTasksForDate(date);
+  const refs = [...new Set(tasks.map(t => t.ref).filter(Boolean))];
+  if (refs.length === 0) { normsBoxEl.style.display = "none"; return; }
+  normsBoxEl.style.display = "block";
+  normsBoxEl.innerHTML = refs.map(id => {
+    const r = REFERENCE[id];
+    if (!r) return "";
+    return `<div><b>${r.name}</b> — t°: ${r.temp}; влажн.: ${r.hum}.</div>`;
+  }).join("");
+}
+
+function renderRefs(){
+  refListEl.innerHTML = "";
+  Object.values(REFERENCE).forEach(r => {
+    const det = document.createElement("details");
+    det.className = "ref-card";
+    const sum = document.createElement("summary");
+    sum.textContent = r.name;
+    det.appendChild(sum);
+    const body = document.createElement("div");
+    body.className = "ref-body";
+    body.innerHTML = `
+      <div class="ref-row"><b>Температура:</b> ${r.temp}</div>
+      <div class="ref-row"><b>Влажность:</b> ${r.hum}</div>
+      <div class="ref-row"><b>Кормление:</b> ${r.feed}</div>
+      <div class="ref-row"><b>Линька:</b> ${r.shed}</div>
+      <div class="ref-row ref-flag"><b>⚠️ Флаги:</b> ${r.flags}</div>
+      ${r.note ? `<div class="ref-row"><b>Пометка:</b> ${r.note}</div>` : ""}
+    `;
+    det.appendChild(body);
+    refListEl.appendChild(det);
+  });
+}
+
 function renderJournal(key){
   journalListEl.innerHTML = "";
   const entries = (store.notes && store.notes[key]) || [];
@@ -456,49 +550,37 @@ document.getElementById("addNoteBtn").addEventListener("click", () => {
   saveStore(store); journalInputEl.value = ""; renderJournal(activeDateKey);
 });
 
-/* --- ЛИНЬКИ --- */
 function renderShed(){
   const year = current.getFullYear(), month = current.getMonth();
   monthLabelShed.textContent = `${MONTHS[month]} ${year}`;
   const list = document.getElementById("shedList");
   list.innerHTML = "";
-
   const monthStart = new Date(year, month, 1);
   const monthEnd = new Date(year, month+1, 0);
-
   const filtered = store.sheds.filter(s => {
     if (!s.start) return true;
     const st = parseKey(s.start);
     const en = s.end ? parseKey(s.end) : st;
     return !(en < monthStart || st > monthEnd);
   });
-
   if (filtered.length === 0) {
     const empty = document.createElement("div"); empty.className="empty-note";
     empty.textContent = "В этом месяце линек нет. Нажми «＋ Добавить линьку».";
     list.appendChild(empty); return;
   }
-
   filtered.forEach(s => {
     const row = document.createElement("div"); row.className = "shed-row";
     const name = document.createElement("input");
     name.className = "shed-name"; name.type = "text"; name.value = s.name || "";
     name.addEventListener("change", () => { s.name = name.value; saveStore(store); });
-
     const start = document.createElement("input");
     start.className = "shed-date"; start.type = "date"; start.value = s.start || "";
     start.addEventListener("change", () => { s.start = start.value; saveStore(store); renderCalendar(); });
-
     const end = document.createElement("input");
     end.className = "shed-date"; end.type = "date"; end.value = s.end || "";
     end.addEventListener("change", () => { s.end = end.value; saveStore(store); renderCalendar(); });
-
     const del = document.createElement("button"); del.className = "shed-del"; del.textContent = "✕";
-    del.addEventListener("click", () => {
-      store.sheds = store.sheds.filter(x => x !== s);
-      saveStore(store); renderShed(); renderCalendar();
-    });
-
+    del.addEventListener("click", () => { store.sheds = store.sheds.filter(x => x !== s); saveStore(store); renderShed(); renderCalendar(); });
     row.appendChild(name); row.appendChild(start); row.appendChild(end); row.appendChild(del);
     list.appendChild(row);
   });
@@ -508,20 +590,16 @@ document.getElementById("addShedBtn").addEventListener("click", () => {
   saveStore(store); renderShed();
 });
 
-/* --- ТЕМПЕРАТУРА --- */
 function renderTemp(){
   const year = current.getFullYear(), month = current.getMonth();
   monthLabelTemp.textContent = `${MONTHS[month]} ${year}`;
   const grid = document.getElementById("tempGrid");
   grid.innerHTML = "";
-
   const firstDay = new Date(year,month,1);
   let startDow = (firstDay.getDay()+6)%7;
   for (let i=0;i<startDow;i++){ const e=document.createElement("div"); grid.appendChild(e); }
-
   const daysInMonth = new Date(year,month+1,0).getDate();
   const today = new Date();
-
   for (let d=1; d<=daysInMonth; d++){
     const date = new Date(year,month,d);
     const key = dateKey(date);
@@ -529,42 +607,24 @@ function renderTemp(){
     const cell = document.createElement("div");
     cell.className = "temp-cell";
     if (sameDay(date,today)) cell.classList.add("today");
-
     const num = document.createElement("div"); num.className="temp-num"; num.textContent = d;
     cell.appendChild(num);
-
-    // Инкубация — ежедневно (зелёный)
     const eggMark = document.createElement("div"); eggMark.className="temp-mark"; eggMark.textContent = "🥚";
-    cell.classList.add("egg");
-    cell.appendChild(eggMark);
-
-    // Контроль террариумов — по четвергам (синий)
-    if (dow === 4) {
-      cell.classList.add("control");
-      const ctrl = document.createElement("div"); ctrl.className="temp-mark"; ctrl.textContent = "🌡️";
-      cell.appendChild(ctrl);
-    }
-
-    // Сохранённая отметка (например, реальная температура)
+    cell.classList.add("egg"); cell.appendChild(eggMark);
+    if (dow === 4) { cell.classList.add("control"); const ctrl = document.createElement("div"); ctrl.className="temp-mark"; ctrl.textContent = "🌡️"; cell.appendChild(ctrl); }
     const saved = store.temps[key];
-    if (saved) {
-      const val = document.createElement("div"); val.className="temp-mark"; val.textContent = saved;
-      cell.appendChild(val);
-    }
-
+    if (saved) { const val = document.createElement("div"); val.className="temp-mark"; val.textContent = saved; cell.appendChild(val); }
     cell.addEventListener("click", () => {
-      const v = prompt("Температура на " + d + "." + pad(month+1) + " (можно оставить пустым, чтобы удалить):", saved || "");
+      const v = prompt("Температура на " + d + "." + pad(month+1) + " (пусто — удалить):", saved || "");
       if (v === null) return;
       if (v.trim() === "") delete store.temps[key];
       else store.temps[key] = v.trim();
       saveStore(store); renderTemp();
     });
-
     grid.appendChild(cell);
   }
 }
 
-/* --- ВКЛАДКИ --- */
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
