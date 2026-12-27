@@ -705,6 +705,8 @@ function renderTemp(){
   for (let i=0;i<startDow;i++){ const e=document.createElement("div"); grid.appendChild(e); }
   const daysInMonth = new Date(year,month+1,0).getDate();
   const today = new Date();
+  const snakeNames = ["Рубинчик", "Жорик", "Уголёк"];
+
   for (let d=1; d<=daysInMonth; d++){
     const date = new Date(year,month,d);
     const key = dateKey(date);
@@ -712,20 +714,47 @@ function renderTemp(){
     const cell = document.createElement("div");
     cell.className = "temp-cell";
     if (sameDay(date,today)) cell.classList.add("today");
+
     const num = document.createElement("div"); num.className="temp-num"; num.textContent = d;
     cell.appendChild(num);
-    const eggMark = document.createElement("div"); eggMark.className="temp-mark"; eggMark.textContent = "🥚";
+
+    // Инкубация
+    const eggVal = store.temps[key + "|egg"];
+    const eggMark = document.createElement("div"); eggMark.className="temp-mark";
+    eggMark.textContent = eggVal ? "🥚 " + eggVal : "🥚";
     cell.appendChild(eggMark);
-    if (dow === 4) { cell.classList.add("control"); const ctrl = document.createElement("div"); ctrl.className="temp-mark"; ctrl.textContent = "🌡️"; cell.appendChild(ctrl); }
-    const saved = store.temps[key];
-    if (saved) { cell.classList.add("recorded"); const val = document.createElement("div"); val.className="temp-mark"; val.textContent = saved; cell.appendChild(val); }
-    cell.addEventListener("click", () => {
-      const v = prompt("Температура на " + d + "." + pad(month+1) + " (пусто — удалить):", saved || "");
-      if (v === null) return;
-      if (v.trim() === "") delete store.temps[key];
-      else store.temps[key] = v.trim();
-      saveStore(store); renderTemp();
+    if (eggVal) cell.classList.add("recorded");
+
+    // Контроль (четверг)
+    if (dow === 4) {
+      cell.classList.add("control");
+      const ctrl = document.createElement("div"); ctrl.className="temp-mark"; ctrl.textContent = "🌡️";
+      cell.appendChild(ctrl);
+    }
+
+    // Сохранённые замеры змей
+    const eggToday = store.temps[todayKey + "|egg"];
+  if (eggToday) temps.push("Яйца: " + eggToday);
+
+  snakeNames.forEach(name => {
+      const v = store.temps[key + "|" + name];
+      if (v) {
+        const m = document.createElement("div"); m.className="temp-mark"; m.textContent = name.slice(0,3) + ": " + v;
+        cell.appendChild(m);
+      }
     });
+
+    cell.addEventListener("click", () => {
+      const eggNow = store.temps[key + "|egg"] || "";
+      const egg = prompt("Инкубация (яйца) на " + d + "." + pad(month+1) + " — введи 26-28 (пусто — удалить):", eggNow);
+      if (egg === null) return;
+      if (egg.trim() === "") delete store.temps[key + "|egg"];
+      else store.temps[key + "|egg"] = egg.trim();
+      saveStore(store);
+      renderTemp();
+      renderReport();
+    });
+
     grid.appendChild(cell);
   }
 }
