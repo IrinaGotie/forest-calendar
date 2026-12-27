@@ -36,13 +36,13 @@
   .subtitle { font-size: 0.75rem; color: var(--ink-soft); margin-top: 2px; }
 
   .tabs {
-    display: flex; gap: 6px; margin: 8px 0 12px;
+    display: flex; gap: 4px; margin: 8px 0 12px;
     background: var(--bg-soft); padding: 4px; border-radius: 14px;
   }
   .tab-btn {
     flex: 1; padding: 9px 4px; border-radius: 10px; border: none;
     background: transparent; color: var(--ink-soft);
-    font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    font-size: 0.74rem; font-weight: 700; cursor: pointer;
   }
   .tab-btn.active { background: var(--card); color: var(--moss-dark); box-shadow: 0 1px 4px rgba(47,58,47,0.08); }
 
@@ -84,6 +84,7 @@
   .chip.check { background: #d8cfc0; color: #3a3228; }
   .chip.special { background: #cbb8d4; color: #33273a; }
   .chip.container { background: #b9c7a8; color: #2f3a25; }
+  .day-icons { font-size: 0.62rem; line-height: 1.2; color: var(--ink-soft); }
 
   .panel {
     position: fixed; left: 0; right: 0; bottom: 0; max-height: 86vh;
@@ -107,37 +108,40 @@
     color: var(--moss-dark); font-weight: 700;
     margin: 8px 2px 6px; padding-left: 8px;
     border-left: 3px solid var(--moss);
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer;
   }
+  .group-title .cnt { font-weight: 400; color: var(--ink-soft); }
   .task {
-    display: flex; align-items: flex-start; gap: 10px;
-    padding: 9px 8px; border-radius: 12px; border: 1px solid var(--line);
-    background: var(--bg); margin-bottom: 6px; cursor: pointer;
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 8px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--bg); margin-bottom: 6px;
   }
-  .task:active { background: var(--bg-soft); }
-  .task.done { background: #e8f0e4; border-color: #b9d0b2; }
-  .check {
-    width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--moss);
-    background: transparent; display: grid; place-items: center; flex: 0 0 auto;
-    font-size: 0.9rem; color: transparent;
-  }
-  .task.done .check { background: var(--done); border-color: var(--done); color: #fff; }
   .task-text { flex: 1; min-width: 0; }
-  .task-name { font-size: 0.86rem; font-weight: 600; line-height: 1.25; }
-  .task.done .task-name { color: var(--ink-soft); text-decoration: line-through; }
-  .task-note { font-size: 0.72rem; color: var(--ink-soft); margin-top: 2px; line-height: 1.3; }
+  .task-name { font-size: 0.84rem; font-weight: 600; line-height: 1.25; }
+  .task-note { font-size: 0.7rem; color: var(--ink-soft); margin-top: 2px; line-height: 1.3; }
+  .task-actions { display: flex; gap: 4px; flex: 0 0 auto; }
+  .act-btn {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card); font-size: 0.9rem; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .act-btn.ok { border-color: #9cc48e; color: #2f4a2f; background: #e8f0e4; }
+  .act-btn.no { border-color: #e0b39e; color: #7a4229; background: #fbeee6; }
+  .act-btn.later { border-color: var(--gold); color: #5a4a1f; background: #fdf8e8; }
   .empty-note { font-size: 0.8rem; color: var(--ink-soft); padding: 8px 2px; }
 
   .norms-box {
     background: #f7f4e9; border: 1px solid var(--line);
     border-radius: 12px; padding: 8px 10px; margin-bottom: 10px;
-    font-size: 0.74rem; line-height: 1.4; color: var(--ink);
+    font-size: 0.72rem; line-height: 1.4; color: var(--ink);
   }
   .norms-box b { color: var(--moss-dark); }
 
   .journal-box { display: flex; gap: 8px; margin-top: 6px; }
   .journal-input {
     flex: 1; min-height: 44px; border-radius: 12px; border: 1px solid var(--line);
-    background: var(--bg); padding: 10px 12px; font-size: 0.84rem;
+    background: var(--bg); padding: 10px 12px; font-size: 0.82rem;
     color: var(--ink); resize: none; font-family: inherit;
   }
   .journal-input:focus { outline: 2px solid var(--sage); border-color: transparent; }
@@ -150,8 +154,8 @@
     padding: 8px 10px; border-left: 3px solid var(--sage);
     background: var(--bg); border-radius: 0 10px 10px 0; margin-top: 6px;
   }
-  .journal-date { font-size: 0.68rem; color: var(--ink-soft); font-weight: 600; margin-bottom: 2px; }
-  .journal-text { font-size: 0.82rem; line-height: 1.35; word-break: break-word; }
+  .journal-date { font-size: 0.66rem; color: var(--ink-soft); font-weight: 600; margin-bottom: 2px; }
+  .journal-text { font-size: 0.8rem; line-height: 1.35; word-break: break-word; }
 
   .shed-row {
     display: flex; gap: 6px; align-items: center; margin-bottom: 8px;
@@ -170,7 +174,7 @@
     background: transparent; color: var(--moss-dark); font-weight: 700; font-size: 0.82rem; cursor: pointer;
   }
 
-  .temp-legend { display: flex; gap: 14px; font-size: 0.74rem; color: var(--ink-soft); margin-bottom: 10px; }
+  .temp-legend { display: flex; gap: 14px; font-size: 0.72rem; color: var(--ink-soft); margin-bottom: 10px; }
   .legend-dot { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 4px; vertical-align: middle; }
   .temp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .temp-cell {
@@ -179,8 +183,9 @@
     flex-direction: column; align-items: center; justify-content: center;
     font-size: 0.7rem; cursor: pointer;
   }
-  .temp-cell.egg { background: #d9ead0; border-color: #9cc48e; color: #2f4a2f; }
-  .temp-cell.control { background: #cfe0ee; border-color: #8fb3cc; color: #243848; }
+  .temp-cell.egg { background: #eef4ea; border-color: #b9d0b2; color: #2f4a2f; }
+  .temp-cell.control { background: #e3edf4; border-color: #8fb3cc; color: #243848; }
+  .temp-cell.recorded { background: #d9ead0; border-color: #7aa76a; }
   .temp-cell.today { outline: 2px solid var(--gold); }
   .temp-num { font-weight: 700; font-size: 0.78rem; }
   .temp-mark { font-size: 0.6rem; }
@@ -192,21 +197,27 @@
   .ref-card summary {
     list-style: none; padding: 9px 10px; cursor: pointer;
     display: flex; align-items: center; justify-content: space-between;
-    font-weight: 700; font-size: 0.8rem; color: var(--moss-dark);
+    font-weight: 700; font-size: 0.78rem; color: var(--moss-dark);
   }
   .ref-card summary::-webkit-details-marker { display: none; }
   .ref-card summary::after { content: "＋"; font-size: 0.95rem; color: var(--ink-soft); font-weight: 400; }
   .ref-card[open] summary::after { content: "－"; }
-  .ref-body { padding: 0 10px 10px; font-size: 0.74rem; line-height: 1.4; }
+  .ref-body { padding: 0 10px 10px; font-size: 0.72rem; line-height: 1.4; }
   .ref-row { margin-bottom: 4px; }
   .ref-row b { color: var(--moss-dark); }
   .ref-flag { color: var(--warn); font-weight: 600; }
-  .ref-src { font-size: 0.64rem; color: var(--ink-soft); margin-top: 5px; }
 
-  .risk-banner {
-    background: #fbeee6; border: 1px solid #e0b39e; color: #7a4229;
-    border-radius: 12px; padding: 8px 10px; margin-bottom: 8px;
-    font-size: 0.74rem; line-height: 1.4;
+  .report-item {
+    display: flex; gap: 8px; padding: 8px 10px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--line); margin-bottom: 6px;
+    font-size: 0.8rem; line-height: 1.35;
+  }
+  .report-date { color: var(--ink-soft); font-size: 0.7rem; flex: 0 0 auto; min-width: 46px; }
+  .report-icon { flex: 0 0 auto; }
+  .report-text { flex: 1; min-width: 0; }
+  .report-group-title {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.7px;
+    color: var(--ink-soft); font-weight: 700; margin: 10px 2px 6px;
   }
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -223,6 +234,7 @@
   <button class="tab-btn active" data-view="calendar">Календарь</button>
   <button class="tab-btn" data-view="shed">Линьки</button>
   <button class="tab-btn" data-view="temp">Температура</button>
+  <button class="tab-btn" data-view="report">Отчёт</button>
 </div>
 
 <div class="view active" id="view-calendar">
@@ -254,10 +266,15 @@
     <button class="nav-btn" id="nextMonthTemp">›</button>
   </div>
   <div class="temp-legend">
-    <span><span class="legend-dot" style="background:#d9ead0;border:1px solid #9cc48e;"></span>Инкубация (ежедневно)</span>
-    <span><span class="legend-dot" style="background:#cfe0ee;border:1px solid #8fb3cc;"></span>Контроль террариумов (чт)</span>
+    <span><span class="legend-dot" style="background:#d9ead0;border:1px solid #7aa76a;"></span>Инкубация (ежедневно)</span>
+    <span><span class="legend-dot" style="background:#e3edf4;border:1px solid #8fb3cc;"></span>Контроль террариумов (чт)</span>
   </div>
   <div class="temp-grid" id="tempGrid"></div>
+</div>
+
+<div class="view" id="view-report">
+  <div class="report-group-title">Журнал действий</div>
+  <div id="reportList"></div>
 </div>
 
 <div class="panel" id="panel">
@@ -277,7 +294,7 @@
   </div>
   <div id="journalList"></div>
 
-  <div class="group-title" style="border-left-color: var(--blue); margin-top:16px;">Справочник (нормы и флаги)</div>
+  <div class="group-title" style="border-left-color: var(--blue); margin-top:16px;">Справочник</div>
   <div id="refList"></div>
 </div>
 
@@ -286,6 +303,7 @@ const MONTHS = ["Январь","Февраль","Март","Апрель","Ма�
 const CAT = { food:"food", water:"water", clean:"clean", egg:"egg", check:"check", special:"special", container:"container" };
 const CAT_ORDER = ["food","water","egg","check","clean","special","container"];
 const CAT_LABEL = { food:"Кормление", water:"Опрыскивание / вода", egg:"Яйца / инкубация", check:"Замеры и проверки", clean:"Уборка", special:"Добавки и особое", container:"Контейнеры" };
+const CAT_ICON = { food:"🌿", water:"💧", egg:"🥚", check:"📏", clean:"🧹", special:"✨", container:"📦" };
 
 const RULES = [
   { name:"Рубинчик — кормление", note:"1 опушёнок, среда", cat:CAT.food, weekdays:[3], time:"утро", ref:"corn" },
@@ -326,7 +344,6 @@ const RULES = [
   { name:"Яйца палочника — замер t°", note:"вечером, 26–28°C, осмотр на плесень", cat:CAT.egg, daily:true, time:"вечер", ref:"eggS" }
 ];
 
-/* Справочник */
 const REFERENCE = {
   corn: { name:"Маисовый полоз (Рубинчик)", temp:"тёплый 28–30°C, холодный 24–26°C, ночь 22–24°C", hum:"50–60%", feed:"1 опушёнок раз в 7 дней (ср)", shed:"мутное пузо + глаза → влажная камера, не кормить", flags:"отказ от еды > 10 дней; затяжная линька > 10 дней; вялость", note:"взвешивание раз в месяц (с февраля)" },
   hog: { name:"Свиноносый уж (Жорик)", temp:"тёплый 30–32°C, холодный 24–26°C", hum:"40–50%", feed:"1 бегунок раз в 7 дней (пн)", shed:"мутное пузо + глаза → влажная камера, не кормить", flags:"отказ от еды > 10 дней; вялость", note:"грунт 5–7 см, любит рыть" },
@@ -336,19 +353,20 @@ const REFERENCE = {
   stick: { name:"Палочники анамские (2 нимфы + 1 предимаго)", temp:"22–26°C", hum:"60–70%, опрыскивание 2 р/день", feed:"свежие листья каждые 3 дня; сухие дубовые — раз в неделю", shed:"не трогать, шкурки не убирать сразу", flags:"отказ от листьев > 3 дней; вялость; плесень", note:"не переувлажнять" },
   snail: { name:"Ахатина ретикулята (слабый панцирь)", temp:"24–28°C", hum:"70–80%, опрыскивание 2 р/день", feed:"ежедневно овощи/зелень + кальций; гаммарус 2 р/нед; D3 1–2 р/нед", shed:"рост панциря — кальций обязателен; не тревожить", flags:"размягчение/трещины панциря; отказ от еды > 2 дней; втянутость", note:"слабый панцирь — кальций ежедневно, D3 1–2 р/нед (не больше)" },
   mourning: { name:"Траурные гекконы (2, ~6 см)", temp:"24–28°C", hum:"60–70%, опрыскивание 2 р/день", feed:"чередование дрозофилы+кальций / пюре; вс — выходной", shed:"облизывает всё → влажная камера, не трогать", flags:"отказ от еды > 2 дней; вялость; сухость кожи", note:"кальций без D3 раз в 2 недели (есть лампа)" },
-  chuk: { name:"Мадагаскарский земляной геккон (Чук)", temp:"24–28°C", hum:"70–80%, опрыскивание 1 р/день вечером", feed:"сверчки в террариуме; с 29.12 — приучение к пинцету; мучные черви 1 р/нед (не обязательно)", shed:"облизывает всё → влажная камера, не трогать", flags:"отказ от еды > 3 дней; вялость; сухость кожи", note:"приручение: спокойно, без стресса, короткие сессии; динамика — в заметках" },
+  chuk: { name:"Мадагаскарский земляной геккон (Чук)", temp:"24–28°C", hum:"70–80%, опрыскивание 1 р/день вечером", feed:"сверчки в террариуме; с 29.12 — приучение к пинцету; мучные черви 1 р/нед (не обязательно)", shed:"облизывает всё → влажная камера, не трогать", flags:"отказ от еды > 3 дней; вялость; сухость кожи", note:"приручение: спокойно, короткие сессии; динамика — в заметках" },
   snakes: { name:"Змеи (общее)", temp:"тёплый угол 28–30°C, холодный 24–26°C", hum:"40–60% (зависит от вида)", feed:"по расписанию вида", shed:"мутное пузо + глаза → влажная камера, не кормить", flags:"отказ от еды > 10–12 дней; вялость; затяжная линька", note:"замеры t° по четвергам; взвешивание раз в месяц" },
   container: { name:"Контейнерные (5 видов мокриц + дендрофаги)", temp:"комнатная", hum:"по виду", feed:"свежая еда каждые 3 дня (иногда 2)", shed:"—", flags:"плесень; массовая гибель; пересыхание", note:"«Контейнерный день» — еда + проверка" },
   eggA: { name:"Яйца архахатин (4 шт., кладка 14.12)", temp:"26–28°C (замер 2 р/день)", hum:"по мере необходимости, осмотр на плесень", feed:"—", shed:"вылупление ~14.01; оставить на 3 дня, потом отселить", flags:"температура вне 26–28°C; плесень; пересыхание", note:"ожидаемое вылупление 14.01" },
   eggS: { name:"Яйца палочника (4 шт.)", temp:"26–28°C (замер вечером)", hum:"по мере необходимости, осмотр на плесень", feed:"—", shed:"вылупление хаотичное, дата открыта", flags:"температура вне 26–28°C; плесень; пересыхание", note:"осмотр на плесень при каждом замере" }
 };
 
-const STORE_KEY = "forest_calendar_v3";
-function loadStore(){ try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { done:{}, notes:{}, sheds:[], temps:{} }; } catch { return { done:{}, notes:{}, sheds:[], temps:{} }; } }
+const STORE_KEY = "forest_calendar_v4";
+function loadStore(){ try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { done:{}, notes:{}, sheds:[], temps:{}, report:[] }; } catch { return { done:{}, notes:{}, sheds:[], temps:{}, report:[] }; } }
 function saveStore(s){ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }
 let store = loadStore();
 if (!store.sheds) store.sheds = [];
 if (!store.temps) store.temps = {};
+if (!store.report) store.report = [];
 
 function pad(n){ return String(n).padStart(2,"0"); }
 function dateKey(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
@@ -402,6 +420,10 @@ const monthLabelEl = document.getElementById("monthLabel");
 const monthLabelShed = document.getElementById("monthLabelShed");
 const monthLabelTemp = document.getElementById("monthLabelTemp");
 
+function isTaskDone(t, key){
+  return !!store.done[t.id];
+}
+
 function renderCalendar(){
   const year = current.getFullYear(), month = current.getMonth();
   monthLabelEl.textContent = `${MONTHS[month]} ${year}`;
@@ -414,23 +436,26 @@ function renderCalendar(){
   for (let d=1;d<=daysInMonth;d++){
     const date = new Date(year,month,d);
     const key = dateKey(date);
-    const tasks = getTasksForDate(date);
+    const allTasks = getTasksForDate(date);
+    const tasks = allTasks.filter(t => !store.done[t.id]);
     const dayEl = document.createElement("div");
     dayEl.className = "day";
     if (sameDay(date,today)) dayEl.classList.add("today");
     if (key===selectedKey) dayEl.classList.add("selected");
     const num = document.createElement("div"); num.className="day-num"; num.textContent=d; dayEl.appendChild(num);
-    const chips = document.createElement("div"); chips.className="chips";
+
     const byCat = {};
     tasks.forEach(t => { (byCat[t.cat] = byCat[t.cat] || []).push(t); });
+    const icons = [];
     CAT_ORDER.forEach(cat => {
       if (!byCat[cat]) return;
-      const c = document.createElement("div");
-      c.className = `chip ${cat}`;
-      c.textContent = `${CAT_LABEL[cat]} · ${byCat[cat].length}`;
-      chips.appendChild(c);
+      icons.push(`${CAT_ICON[cat]}${byCat[cat].length}`);
     });
-    dayEl.appendChild(chips);
+    if (icons.length > 0) {
+      const ic = document.createElement("div"); ic.className="day-icons"; ic.textContent = icons.join(" ");
+      dayEl.appendChild(ic);
+    }
+
     dayEl.addEventListener("click", () => { selectedKey=key; renderCalendar(); openPanel(date); });
     gridEl.appendChild(dayEl);
   }
@@ -444,8 +469,10 @@ const journalListEl = document.getElementById("journalList");
 const normsBoxEl = document.getElementById("normsBox");
 const refListEl = document.getElementById("refList");
 let activeDateKey = null;
+let activeDateObj = null;
 
 function openPanel(date){
+  activeDateObj = date;
   activeDateKey = dateKey(date);
   panelDateEl.textContent = formatDate(date);
   renderTasks(date);
@@ -463,8 +490,20 @@ function formatDate(d){
   return `${d.getDate()} ${MONTHS[d.getMonth()].toLowerCase()} ${d.getFullYear()}, ${days[d.getDay()]}`;
 }
 
+function addReport(icon, text, dateKeyStr){
+  const now = new Date();
+  store.report.unshift({
+    date: dateKeyStr,
+    time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+    icon, text
+  });
+  saveStore(store);
+  renderReport();
+}
+
 function renderTasks(date){
-  const tasks = getTasksForDate(date);
+  const all = getTasksForDate(date);
+  const tasks = all.filter(t => !store.done[t.id]);
   taskListEl.innerHTML = "";
   if (tasks.length===0){
     const e=document.createElement("div"); e.className="empty-note"; e.textContent="На этот день дел нет 🌿";
@@ -475,20 +514,39 @@ function renderTasks(date){
   CAT_ORDER.forEach(cat => {
     if (!byCat[cat]) return;
     const group = document.createElement("div"); group.className = "group";
-    const title = document.createElement("div"); title.className = "group-title"; title.textContent = CAT_LABEL[cat];
+    const title = document.createElement("div"); title.className = "group-title";
+    title.innerHTML = `<span>${CAT_ICON[cat]} ${CAT_LABEL[cat]}</span><span class="cnt">${byCat[cat].length}</span>`;
     group.appendChild(title);
     byCat[cat].forEach(t => {
-      const isDone = !!store.done[t.id];
-      const el = document.createElement("div"); el.className = "task" + (isDone?" done":"");
-      const check = document.createElement("div"); check.className="check"; check.textContent="✓";
+      const el = document.createElement("div"); el.className = "task";
       const text = document.createElement("div"); text.className="task-text";
-      const name = document.createElement("div"); name.className="task-name"; name.textContent=t.name; text.appendChild(name);
+      const name = document.createElement("div"); name.className="task-name"; name.textContent=t.name;
+      text.appendChild(name);
       if (t.note){ const n=document.createElement("div"); n.className="task-note"; n.textContent=t.note; text.appendChild(n); }
-      el.appendChild(check); el.appendChild(text);
-      el.addEventListener("click", () => {
-        if (store.done[t.id]) delete store.done[t.id]; else store.done[t.id]=true;
+      const actions = document.createElement("div"); actions.className="task-actions";
+      const ok = document.createElement("button"); ok.className="act-btn ok"; ok.textContent="✅";
+      ok.addEventListener("click", (e) => {
+        e.stopPropagation();
+        store.done[t.id] = true;
+        addReport(CAT_ICON[t.cat] || "✅", `${t.name} — сделано`, dateKey(date));
         saveStore(store); renderTasks(date); renderCalendar();
       });
+      const no = document.createElement("button"); no.className="act-btn no"; no.textContent="⛔";
+      no.addEventListener("click", (e) => {
+        e.stopPropagation();
+        store.done[t.id] = true;
+        addReport("⛔", `${t.name} — отказ`, dateKey(date));
+        saveStore(store); renderTasks(date); renderCalendar();
+      });
+      const later = document.createElement("button"); later.className="act-btn later"; later.textContent="⏭";
+      later.addEventListener("click", (e) => {
+        e.stopPropagation();
+        store.done[t.id] = true;
+        addReport("⏭", `${t.name} — перенесено`, dateKey(date));
+        saveStore(store); renderTasks(date); renderCalendar();
+      });
+      actions.appendChild(ok); actions.appendChild(no); actions.appendChild(later);
+      el.appendChild(text); el.appendChild(actions);
       group.appendChild(el);
     });
     taskListEl.appendChild(group);
@@ -500,7 +558,7 @@ function renderNorms(date){
   const refs = [...new Set(tasks.map(t => t.ref).filter(Boolean))];
   if (refs.length === 0) { normsBoxEl.style.display = "none"; return; }
   normsBoxEl.style.display = "block";
-  normsBoxEl.innerHTML = refs.map(id => {
+  normsBoxEl.innerHTML = refs.slice(0,3).map(id => {
     const r = REFERENCE[id];
     if (!r) return "";
     return `<div><b>${r.name}</b> — t°: ${r.temp}; влажн.: ${r.hum}.</div>`;
@@ -610,10 +668,10 @@ function renderTemp(){
     const num = document.createElement("div"); num.className="temp-num"; num.textContent = d;
     cell.appendChild(num);
     const eggMark = document.createElement("div"); eggMark.className="temp-mark"; eggMark.textContent = "🥚";
-    cell.classList.add("egg"); cell.appendChild(eggMark);
+    cell.appendChild(eggMark);
     if (dow === 4) { cell.classList.add("control"); const ctrl = document.createElement("div"); ctrl.className="temp-mark"; ctrl.textContent = "🌡️"; cell.appendChild(ctrl); }
     const saved = store.temps[key];
-    if (saved) { const val = document.createElement("div"); val.className="temp-mark"; val.textContent = saved; cell.appendChild(val); }
+    if (saved) { cell.classList.add("recorded"); const val = document.createElement("div"); val.className="temp-mark"; val.textContent = saved; cell.appendChild(val); }
     cell.addEventListener("click", () => {
       const v = prompt("Температура на " + d + "." + pad(month+1) + " (пусто — удалить):", saved || "");
       if (v === null) return;
@@ -623,6 +681,24 @@ function renderTemp(){
     });
     grid.appendChild(cell);
   }
+}
+
+function renderReport(){
+  const list = document.getElementById("reportList");
+  list.innerHTML = "";
+  if (store.report.length === 0){
+    const e = document.createElement("div"); e.className="empty-note";
+    e.textContent = "Пока нет записей. Отмечай дела — они появятся здесь.";
+    list.appendChild(e); return;
+  }
+  store.report.forEach(r => {
+    const el = document.createElement("div"); el.className="report-item";
+    const dateEl = document.createElement("div"); dateEl.className="report-date"; dateEl.textContent = r.date.slice(5).split("-").reverse().join(".");
+    const iconEl = document.createElement("div"); iconEl.className="report-icon"; iconEl.textContent = r.icon;
+    const textEl = document.createElement("div"); textEl.className="report-text"; textEl.textContent = r.text;
+    el.appendChild(dateEl); el.appendChild(iconEl); el.appendChild(textEl);
+    list.appendChild(el);
+  });
 }
 
 document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -642,7 +718,7 @@ document.getElementById("nextMonthShed").addEventListener("click", () => { curre
 document.getElementById("prevMonthTemp").addEventListener("click", () => { current.setMonth(current.getMonth()-1); renderAll(); });
 document.getElementById("nextMonthTemp").addEventListener("click", () => { current.setMonth(current.getMonth()+1); renderAll(); });
 
-function renderAll(){ renderCalendar(); renderShed(); renderTemp(); }
+function renderAll(){ renderCalendar(); renderShed(); renderTemp(); renderReport(); }
 renderAll();
 </script>
 </body>
