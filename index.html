@@ -237,10 +237,6 @@
   .task-menu { display: flex; gap: 6px; margin-top: 6px; width: 100%; }
   .task-menu .act-btn { flex: 1; width: auto; height: 32px; font-size: 0.72rem; padding: 0 4px; }
 .egg-input-box { background: var(--bg); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
-
-  .egg-inline { display: flex; gap: 6px; margin-top: 6px; width: 100%; }
-  .egg-inp { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 6px 10px; font-size: 0.8rem; color: var(--ink); font-family: inherit; }
-  .egg-save { width: 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--moss); color: #fff; font-size: 1rem; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -565,28 +561,6 @@ function renderTasks(date){
       text.appendChild(name);
       if (t.note){ const n=document.createElement("div"); n.className="task-note"; n.textContent=t.note; text.appendChild(n); }
       el.appendChild(text);
-      // Если это замер яиц — добавляем поле ввода прямо в карточку
-      if (t.cat === "egg" && /замер/i.test(t.name)) {
-        const eggRow = document.createElement("div");
-        eggRow.className = "egg-inline";
-        const saved = store.temps[dateKey(date) + "|egg"] || "";
-        eggRow.innerHTML = `
-          <input type="text" class="egg-inp" placeholder="26-28" value="${saved}">
-          <button type="button" class="egg-save">＋</button>
-        `;
-        eggRow.querySelector(".egg-save").addEventListener("click", (e) => {
-          e.stopPropagation();
-          const v = eggRow.querySelector(".egg-inp").value.trim();
-          const k = dateKey(date) + "|egg";
-          if (v === "") delete store.temps[k];
-          else store.temps[k] = v;
-          saveStore(store);
-          renderTemp();
-          renderReport();
-        });
-        el.appendChild(eggRow);
-      }
-
 
       el.addEventListener("click", () => {
         // открываем компактное меню
@@ -626,7 +600,35 @@ function renderTasks(date){
     taskListEl.appendChild(group);
   });
 
-
+  // Ввод температуры инкубации (если в этот день есть замер яиц)
+  const hasEgg = all.some(t => t.cat === "egg" && /замер/i.test(t.name));
+  if (hasEgg) {
+    const k = dateKey(date);
+    const saved = store.temps[k + "|egg"] || "";
+    const box = document.createElement("div");
+    box.className = "egg-input-box";
+    box.innerHTML = `<div class="report-block-title">🥚 Ввести температуру инкубации (например 26-28)</div>`;
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "journal-input";
+    inp.style.cssText = "min-height:38px;padding:6px 10px;width:100%;margin-top:6px;";
+    inp.value = saved;
+    inp.placeholder = "26-28";
+    box.appendChild(inp);
+    const btn = document.createElement("button");
+    btn.className = "add-shed-btn";
+    btn.style.marginTop = "6px";
+    btn.textContent = "＋ Сохранить";
+    btn.addEventListener("click", () => {
+      const v = inp.value.trim();
+      if (v === "") delete store.temps[k + "|egg"];
+      else store.temps[k + "|egg"] = v;
+      saveStore(store);
+      renderTemp();
+      renderReport();
+    });
+    box.appendChild(btn);
+    taskListEl.appendChild(box);
   }
 }
 
