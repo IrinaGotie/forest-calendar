@@ -241,6 +241,7 @@
   .report-controls { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
   .report-date-input { flex: 1; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 8px 10px; font-size: 0.82rem; color: var(--ink); font-family: inherit; }
   .report-mode-btn { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 8px 12px; font-size: 0.78rem; font-weight: 700; color: var(--moss-dark); cursor: pointer; }
+.report-block.notes { border-color: var(--gold); background: #fdf8e8; }
 </style>
 </head>
 <body>
@@ -296,6 +297,8 @@
   <div class="report-controls">
     <input type="date" id="reportDate" class="report-date-input">
     <button id="reportMonthBtn" class="report-mode-btn">Месяц</button>
+    <button id="reportPrevMonth" class="report-mode-btn" style="padding:8px 10px;">‹</button>
+    <button id="reportNextMonth" class="report-mode-btn" style="padding:8px 10px;">›</button>
   </div>
   <div id="reportList"></div>
 </div>
@@ -950,6 +953,33 @@ function renderMonthSummary(list, chosenKey){
   addBlock("🧹 Уборка (сделано)", Array.from(cleanDone).slice(0,10), "clean");
   addBlock("🍽 Кормление (сделано)", Array.from(eatSet).slice(0,10), "eat");
   addBlock("🦎 Стресс/болезнь (из заметок)", stressNotes.slice(0,5), "stress");
+  // 📝 Заметки за месяц (хронологически)
+  const monthNotes = [];
+  Object.entries(store.notes || {}).forEach(([k, arr]) => {
+    const kd = parseKey(k);
+    if (kd.getFullYear() === year && kd.getMonth() === month) {
+      arr.forEach(n => {
+        monthNotes.push({ date: k, dateLabel: `${pad(kd.getDate())}.${pad(kd.getMonth()+1)}`, text: n.text });
+      });
+    }
+  });
+  monthNotes.sort((a,b) => a.date.localeCompare(b.date));
+  if (monthNotes.length) {
+    const box = document.createElement("div");
+    box.className = "report-block notes";
+    const h = document.createElement("div");
+    h.className = "report-block-title";
+    h.textContent = "📝 Заметки за месяц";
+    box.appendChild(h);
+    monthNotes.forEach(n => {
+      const li = document.createElement("div");
+      li.className = "report-block-item";
+      li.innerHTML = `<b>${n.dateLabel}</b> — ${n.text}`;
+      box.appendChild(li);
+    });
+    list.appendChild(box);
+  }
+
 }
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -1044,6 +1074,26 @@ function renderAll(){ renderCalendar(); renderShed(); renderTemp(); renderReport
       renderReport();
     });
   }
+})();
+
+
+/* --- ОТЧЁТ: стрелки месяцев --- */
+/* reportMonthArrowsHandler */
+(function(){
+  const prev = document.getElementById("reportPrevMonth");
+  const next = document.getElementById("reportNextMonth");
+  const dateInput = document.getElementById("reportDate");
+  function shiftMonth(delta){
+    if (!dateInput) return;
+    const cur = dateInput.value ? new Date(dateInput.value) : new Date();
+    cur.setMonth(cur.getMonth() + delta);
+    const y = cur.getFullYear(), m = String(cur.getMonth()+1).padStart(2,"0");
+    dateInput.value = `${y}-${m}-01`;
+    dateInput.dataset.mode = "month";
+    renderReport();
+  }
+  if (prev) prev.addEventListener("click", () => shiftMonth(-1));
+  if (next) next.addEventListener("click", () => shiftMonth(1));
 })();
 
 renderAll();
